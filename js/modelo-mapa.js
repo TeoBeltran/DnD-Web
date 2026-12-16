@@ -1,6 +1,7 @@
 // Cómo es un mapa y cuándo es válido. No toca la pantalla ni el guardado.
 
 import { dentroDelMapa } from './hex.js';
+import { OBJETOS, TAPAS } from './objetos.js';
 
 export const MAX_LADO = 100;        // máximo de columnas y de filas
 export const MAX_NOMBRE = 60;
@@ -14,7 +15,7 @@ export function nuevoId(prefijo) {
 }
 
 export function crearMapa(nombre, columnas, filas) {
-    return { id: nuevoId('mapa'), nombre, columnas, filas, hexes: {} };
+    return { id: nuevoId('mapa'), nombre, columnas, filas, hexes: {}, objetos: {} };
 }
 
 export function duplicarMapa(mapa) {
@@ -34,8 +35,8 @@ function claveDentroDelMapa(clave, columnas, filas) {
 }
 
 export function mapaATexto(mapa) {
-    const { nombre, columnas, filas, hexes } = mapa;
-    return JSON.stringify({ formato: FORMATO, version: VERSION, mapa: { nombre, columnas, filas, hexes } }, null, 2);
+    const { nombre, columnas, filas, hexes, objetos } = mapa;
+    return JSON.stringify({ formato: FORMATO, version: VERSION, mapa: { nombre, columnas, filas, hexes, objetos } }, null, 2);
 }
 
 // Lee un archivo exportado y devuelve un mapa con id nuevo. Si algo está mal, lanza un Error
@@ -52,7 +53,7 @@ export function textoAMapa(texto) {
         throw new Error('El mapa es de una versión que esta web no sabe leer.');
     }
 
-    const { columnas, filas, hexes } = datos.mapa;
+    const { columnas, filas, hexes, objetos = {} } = datos.mapa;     // objetos puede faltar en archivos viejos
     const nombre = typeof datos.mapa.nombre === 'string' ? datos.mapa.nombre.trim().slice(0, MAX_NOMBRE) : '';
     if (!nombre) throw new Error('El mapa no tiene nombre.');
     if (!ladoValido(columnas) || !ladoValido(filas)) {
@@ -60,6 +61,9 @@ export function textoAMapa(texto) {
     }
     if (!hexes || typeof hexes !== 'object' || Array.isArray(hexes)) {
         throw new Error('Al mapa le falta la lista de hexágonos.');
+    }
+    if (!objetos || typeof objetos !== 'object' || Array.isArray(objetos)) {
+        throw new Error('La lista de objetos del mapa tiene datos incorrectos.');
     }
 
     const mapa = crearMapa(nombre, columnas, filas);
@@ -69,6 +73,14 @@ export function textoAMapa(texto) {
             && Number.isInteger(hex.variante) && hex.variante >= 0 && hex.variante < VARIANTES;
         if (!correcto) throw new Error(`El hexágono "${clave}" del archivo tiene datos incorrectos.`);
         mapa.hexes[clave] = { tipo: hex.tipo, variante: hex.variante };
+    }
+    for (const [clave, objeto] of Object.entries(objetos)) {
+        const esPuerta = objeto?.tipo === 'puerta';
+        const correcto = claveDentroDelMapa(clave, columnas, filas) && Object.hasOwn(OBJETOS, objeto?.tipo ?? '')
+            && (esPuerta ? typeof objeto.abierta === 'boolean' : typeof objeto.frena === 'boolean' && TAPAS.includes(objeto.tapa));
+        if (!correcto) throw new Error(`El objeto del hexágono "${clave}" del archivo tiene datos incorrectos.`);
+        const { tipo, abierta, frena, tapa } = objeto;
+        mapa.objetos[clave] = esPuerta ? { tipo, abierta } : { tipo, frena, tapa };
     }
     return mapa;
 }

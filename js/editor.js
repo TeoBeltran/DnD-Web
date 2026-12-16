@@ -2,7 +2,8 @@
 import { cargarMapa, guardarMapa, listarMapas } from './almacenamiento.js';
 import { VARIANTES } from './modelo-mapa.js';
 import { TERRENOS } from './terrenos.js';
-import { cargarImagenes, muestra, tieneImagen } from './sprites.js';
+import { cargarImagenes, muestra, sprite, tieneImagen } from './sprites.js';
+import { OBJETOS, spriteObjeto } from './objetos.js';
 import { Tablero } from './tablero.js';
 import { Pintura } from './pintura.js';
 import { linea, rectangulo } from './hex.js';
@@ -34,6 +35,8 @@ function iniciar() {
 
     const tablero = new Tablero($('tablero'), mapa);
     const pintura = new Pintura(mapa);
+    let capa = 'hexes';             // qué se pinta o se borra: 'hexes' (terreno) u 'objetos'
+    let objeto = { tipo: 'caja', ...valoresDe('caja') };
     let herramienta = 'pincel';
     let tipo = Object.keys(TERRENOS)[0];
     let variante = null;            // null = al azar
@@ -79,10 +82,10 @@ function iniciar() {
 
     // ----- Pintar -----
     const FIGURAS = { linea, rectangulo };  // se ven mientras se arrastra y quedan al soltar
-    const relleno = () => herramienta === 'borrar' ? null : { tipo, variante };
+    const relleno = () => herramienta === 'borrar' ? null : capa === 'hexes' ? { tipo, variante } : objeto;
 
     tablero.alPresionar = hex => {
-        pintura.empezar();
+        pintura.empezar(capa);
         if (herramienta === 'rellenar') pintura.rellenar(hex.q, hex.r, relleno());
         else pintura.aplicar(hex.q, hex.r, relleno());
         inicio = ultimo = hex;
@@ -146,7 +149,7 @@ function iniciar() {
 
     function mostrarTerrenos() {
         const botones = Object.entries(TERRENOS).map(([clave, { nombre }]) => {
-            const boton = crearBoton('terreno', [muestra(clave, 0, 13), nombre], '', () => {
+            const boton = crearBoton('terreno', [muestra(T => sprite(clave, 0, T), 13), nombre], '', () => {
                 tipo = clave;
                 variante = null;
                 marcar(botones, boton);
@@ -166,10 +169,55 @@ function iniciar() {
             botones.push(boton);
         };
         agregar('dibujo-azar', ['Al azar'], '', null);
-        for (let i = 0; i < VARIANTES; i++) agregar('dibujo', [muestra(tipo, i, 20)], `Dibujo ${i + 1}`, i);
+        for (let i = 0; i < VARIANTES; i++) agregar('dibujo', [muestra(T => sprite(tipo, i, T), 20)], `Dibujo ${i + 1}`, i);
         $('dibujos').replaceChildren(...botones);
         $('sin-imagen').hidden = tieneImagen(tipo);
         $('sin-imagen').textContent = `Falta la imagen de ${TERRENOS[tipo].nombre}. Por ahora se usa un color.`;
+    }
+
+    // ----- Objetos -----
+    function valoresDe(tipo) {
+        const { nombre, ...valores } = OBJETOS[tipo];
+        return valores;
+    }
+
+    function mostrarObjetos() {
+        const botones = Object.entries(OBJETOS).map(([clave, { nombre }]) => {
+            const boton = crearBoton('terreno', [muestra(T => spriteObjeto({ tipo: clave }, 0, T), 17), nombre], '', () => {
+                objeto = { tipo: clave, ...valoresDe(clave) };
+                marcar(botones, boton);
+                mostrarPropiedades();
+            });
+            boton.setAttribute('aria-pressed', String(clave === objeto.tipo));
+            return boton;
+        });
+        $('objetos').replaceChildren(...botones);
+    }
+
+    function mostrarPropiedades() {
+        const esPuerta = objeto.tipo === 'puerta';
+        $('propiedades-objeto').hidden = esPuerta;
+        $('propiedades-puerta').hidden = !esPuerta;
+        if (esPuerta) $('abierta').checked = objeto.abierta;
+        else {
+            $('frena').checked = objeto.frena;
+            document.querySelector(`[name=tapa][value=${objeto.tapa}]`).checked = true;
+        }
+    }
+
+    // Vale para los próximos que se coloquen, no para los que ya están en el mapa.
+    const cambiarObjeto = cambio => { objeto = { ...objeto, ...cambio }; listoParaPintar(); };
+    $('frena').addEventListener('change', () => cambiarObjeto({ frena: $('frena').checked }));
+    $('abierta').addEventListener('change', () => cambiarObjeto({ abierta: $('abierta').checked }));
+    for (const radio of document.querySelectorAll('[name=tapa]')) {
+        radio.addEventListener('change', () => cambiarObjeto({ tapa: radio.value }));
+    }
+    for (const radio of document.querySelectorAll('[name=capa]')) {
+        radio.addEventListener('change', () => {
+            capa = radio.value;
+            $('panel-terreno').hidden = capa !== 'hexes';
+            $('panel-objetos').hidden = capa !== 'objetos';
+        });
     }
 
     for (const boton of botonesHerramienta) {
@@ -210,6 +258,8 @@ function iniciar() {
     elegirHerramienta('pincel');
     mostrarTerrenos();
     mostrarDibujos();
+    mostrarObjetos();
+    mostrarPropiedades();
     tablero.encuadrar();
     cargarImagenes().then(() => { mostrarTerrenos(); mostrarDibujos(); tablero.dibujar(); });
 }

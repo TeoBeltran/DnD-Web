@@ -14,12 +14,15 @@
         <div id="herramientas-mapa" class="cabecera-mapa" hidden>
             <h1 id="nombre" class="editor-nombre"></h1>
             <span id="tamano" class="editor-dato editor-guardado"></span>
+            <button type="button" id="btn-deshacer" class="btn-icono" title="Deshacer (Ctrl + Z)" aria-label="Deshacer (Ctrl + Z)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 4 9l4 4"/><path d="M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></svg></button>
             <div class="grupo">
                 <button type="button" id="btn-alejar" class="btn-icono" title="Alejar" aria-label="Alejar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
                 <span id="zoom" class="zoom"></span>
                 <button type="button" id="btn-acercar" class="btn-icono" title="Acercar" aria-label="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
                 <button type="button" id="btn-encuadrar" class="btn-icono" title="Ver el mapa entero" aria-label="Ver el mapa entero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
             </div>
+            <label class="ver-como">Ver como <select id="ver-como" autocomplete="off"></select></label>
+            <button type="button" id="btn-dados" class="btn btn-chico" aria-expanded="false" aria-controls="dados">Dados</button>
             <a id="btn-editar" class="btn btn-chico">Editar mapa</a>
         </div>
         <button type="button" id="btn-tema" class="btn-tema">
@@ -36,12 +39,69 @@
     </main>
 
     <main id="partida" class="editor" hidden>
-        <aside class="panel" aria-label="Fichas">
-            <button type="button" id="btn-agregar" class="btn btn-principal">Agregar ficha</button>
+        <aside class="panel" aria-label="Fichas y turnos">
+            <section id="turno" class="turno" hidden>
+                <p id="ronda" class="turno-ronda"></p>
+                <h2 id="turno-nombre"></h2>
+                <p id="turno-movimiento"></p>
+                <div class="barra-movimiento"><div id="barra"></div></div>
+                <button type="button" id="btn-siguiente" class="btn btn-principal">Terminar turno</button>
+                <button type="button" id="btn-correr" class="btn"></button>
+                <p id="turno-accion" class="turno-accion"></p>
+                <label class="tilde"><input type="checkbox" id="sin-limite">Mover sin límite</label>
+            </section>
+            <div class="panel-acciones">
+                <button type="button" id="btn-combate" class="btn">Iniciar combate</button>
+                <button type="button" id="btn-agregar" class="btn">Agregar ficha</button>
+            </div>
             <ul id="fichas" class="fichas"></ul>
             <p id="sin-fichas" class="panel-nota">Todavía no hay fichas. Agregá una y arrastrala en el mapa para moverla.</p>
+            <section class="seccion-luz">
+                <fieldset class="opciones">
+                    <legend>Luz del mapa</legend>
+                    <label><input type="radio" name="luz" value="claro" autocomplete="off">Claro</label>
+                    <label><input type="radio" name="luz" value="oscuro" autocomplete="off">Oscuro</label>
+                </fieldset>
+                <button type="button" id="btn-olvidar" class="btn-texto">Olvidar lo explorado</button>
+            </section>
+            <button type="button" id="btn-terminar-combate" class="btn-texto btn-borrar" hidden>Terminar combate</button>
         </aside>
-        <canvas id="tablero" class="tablero" role="img" aria-label="Mapa con fichas"></canvas>
+        <div class="marco">
+            <canvas id="tablero" class="tablero" role="img" aria-label="Mapa con fichas"></canvas>
+            <p id="nota" class="nota" role="status"></p>
+        </div>
+        <aside id="dados" class="panel panel-dados" aria-label="Dados" hidden>
+            <div class="panel-titulo">
+                <h2>Dados</h2>
+                <button type="button" id="btn-cerrar-dados" class="btn-icono" title="Cerrar" aria-label="Cerrar dados"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+            </div>
+            <div id="resultado" class="resultado" role="status" hidden>
+                <p id="resultado-titulo"></p>
+                <p id="total" class="resultado-total"></p>
+                <p id="resultado-detalle" class="resultado-detalle"></p>
+            </div>
+            <div id="dados-caras" class="dados-caras"></div>
+            <fieldset class="opciones" aria-label="Modo">
+                <label><input type="radio" name="modo" value="normal" checked>Normal</label>
+                <label><input type="radio" name="modo" value="ventaja">Ventaja</label>
+                <label><input type="radio" name="modo" value="desventaja">Desventaja</label>
+            </fieldset>
+            <div class="modificador">
+                <span>Modificador</span>
+                <button type="button" id="btn-menos" class="btn-icono" title="Restar 1" aria-label="Restar 1 al modificador"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+                <output id="modificador">0</output>
+                <button type="button" id="btn-mas" class="btn-icono" title="Sumar 1" aria-label="Sumar 1 al modificador"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+            </div>
+            <div class="tirar">
+                <p id="pedido" class="pedido"></p>
+                <button type="button" id="btn-limpiar" class="btn-texto">Limpiar</button>
+                <button type="button" id="btn-tirar" class="btn btn-principal">Tirar</button>
+            </div>
+            <div>
+                <h3 id="historial-titulo">Anteriores</h3>
+                <ol id="historial" class="historial"></ol>
+            </div>
+        </aside>
     </main>
 
     <template id="plantilla-mapa">
@@ -54,7 +114,7 @@
 
     <template id="plantilla-ficha">
         <li class="ficha">
-            <button type="button" class="ficha-elegir"><canvas aria-hidden="true"></canvas><span class="ficha-nombre"></span></button>
+            <button type="button" class="ficha-elegir"><canvas aria-hidden="true"></canvas><span class="ficha-textos"><span class="ficha-nombre"></span><span class="ficha-detalle"></span></span><span class="ficha-iniciativa"></span></button>
             <button type="button" class="btn-icono editar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg></button>
             <button type="button" class="btn-icono quitar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.500 7V4h5v3M6.500 7l1 13h9l1-13"/></svg></button>
         </li>
@@ -62,10 +122,28 @@
 
     <template id="plantilla-aspecto">
         <div class="aspecto">
+            <div class="campos">
+                <fieldset class="campo opciones"><legend>Bando</legend>
+                    <label><input type="radio" name="bando" value="jugador">Jugador</label>
+                    <label><input type="radio" name="bando" value="enemigo">Enemigo</label>
+                </fieldset>
+            </div>
+            <div class="tres">
+                <label class="campo">Velocidad<input type="text" name="velocidad" inputmode="numeric" autocomplete="off"></label>
+                <label class="campo">Visión nocturna<input type="text" name="visionNocturna" inputmode="numeric" autocomplete="off"></label>
+                <label class="campo">Luz que lleva<input type="text" name="luzPropia" inputmode="numeric" autocomplete="off"></label>
+            </div>
+            <p class="nota-campos">Las tres en pies. Una antorcha ilumina 40.</p>
+            <div class="tildes">
+                <label class="tilde"><input type="checkbox" name="ciego">Ciego</label>
+                <label class="tilde"><input type="checkbox" name="mudo">Mudo</label>
+                <label class="tilde"><input type="checkbox" name="sordo">Sordo</label>
+            </div>
+            <label class="tilde"><input type="checkbox" name="ignoraDificil">Ignora el terreno difícil</label>
             <fieldset class="colores"><legend>Color</legend></fieldset>
-            <label class="campo campo-letras">Letras<input type="text" autocomplete="off"></label>
             <div class="aspecto-imagen">
                 <canvas aria-hidden="true"></canvas>
+                <label class="campo campo-letras">Letras<input type="text" name="letras" autocomplete="off"></label>
                 <button type="button" class="btn btn-chico subir">Elegir imagen</button>
                 <button type="button" class="btn-texto sacar">Sacar imagen</button>
                 <input type="file" accept="image/*" hidden>

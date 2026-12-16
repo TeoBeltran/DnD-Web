@@ -5,10 +5,14 @@
 // El prefijo evita choques con la web de fichas: en GitHub Pages comparten el mismo localStorage.
 const PREFIJO = 'tablero_mapa_';
 const PREFIJO_PARTIDA = 'tablero_partida_';
+const PREFIJO_TIRADAS = 'tablero_tiradas_';
 
 function leer(clave) {
     try { return JSON.parse(localStorage.getItem(clave)); } catch (e) { return null; }
 }
+
+// Los mapas guardados antes de que hubiera objetos no tienen esa lista.
+const completarMapa = mapa => mapa && { ...mapa, objetos: mapa.objetos ?? {} };
 
 // Devuelve los mapas completos, del modificado más recientemente al más viejo.
 export async function listarMapas() {
@@ -16,12 +20,13 @@ export async function listarMapas() {
         .filter(clave => clave.startsWith(PREFIJO))
         .map(leer)
         .filter(Boolean)
+        .map(completarMapa)
         .sort((a, b) => b.modificado - a.modificado);
 }
 
 // Devuelve null si el mapa no existe.
 export async function cargarMapa(id) {
-    return leer(PREFIJO + id);
+    return completarMapa(leer(PREFIJO + id));
 }
 
 function escribir(clave, dato) {
@@ -36,22 +41,56 @@ export async function guardarMapa(mapa) {
     escribir(PREFIJO + mapa.id, { ...mapa, modificado: Date.now() });
 }
 
-// Borra también las fichas que había en ese mapa y sus imágenes.
+// Borra también las fichas que había en ese mapa, sus imágenes y las tiradas.
 export async function borrarMapa(id) {
     const { fichas } = await cargarPartida(id);
     localStorage.removeItem(PREFIJO + id);
     localStorage.removeItem(PREFIJO_PARTIDA + id);
+    localStorage.removeItem(PREFIJO_TIRADAS + id);
     for (const { imagen } of fichas) if (imagen) await borrarImagen(imagen);
 }
 
 // ----- Partida: lo que hay sobre el mapa. Va aparte del terreno. -----
-// { mapaId, fichas: [{ id, nombre, color, letras ("" = iniciales), imagen (id o null), hex: "q,r" }] }
+// {
+//   mapaId,
+//   fichas: [{ id, nombre, bando ("jugador" o "enemigo"), velocidad (en pies),
+//              ignoraDificil (true si el terreno difícil le cuesta normal),
+//              visionNocturna y luzPropia (en pies), ciego, mudo, sordo, color, letras ("" = iniciales),
+//              imagen (id o null), hex: "q,r" }],
+//   luz: 'claro' u 'oscuro'
+//   verComo: 'dm', 'grupo' o el id de un jugador
+//   explorado: ver vision.js
+//   puertas: { "q,r": true si está abierta }. Solo las que se tocaron jugando
+//   combate: ver combate.js. null = no hay combate
+// }
 export async function cargarPartida(mapaId) {
-    return leer(PREFIJO_PARTIDA + mapaId) ?? { mapaId, fichas: [] };
+    const partida = leer(PREFIJO_PARTIDA + mapaId) ?? { mapaId, fichas: [] };
+    return {
+        ...partida,
+        combate: partida.combate ?? null,
+        puertas: partida.puertas ?? {},
+        luz: partida.luz ?? 'claro',
+        verComo: partida.verComo ?? 'dm',
+        explorado: partida.explorado ?? {},
+        fichas: partida.fichas.map(ficha => ({
+            bando: 'jugador', velocidad: 30, ignoraDificil: false,
+            visionNocturna: 0, luzPropia: 0, ciego: false, mudo: false, sordo: false,
+            ...ficha,
+        })),
+    };
 }
 
 export async function guardarPartida(partida) {
     escribir(PREFIJO_PARTIDA + partida.mapaId, partida);
+}
+
+// ----- Historial de dados de cada mapa: lista de resultados de tirar() en dados.js. -----
+export async function cargarTiradas(mapaId) {
+    return leer(PREFIJO_TIRADAS + mapaId) ?? [];
+}
+
+export async function guardarTiradas(mapaId, tiradas) {
+    escribir(PREFIJO_TIRADAS + mapaId, tiradas);
 }
 
 // ----- Imágenes. Van en IndexedDB porque en localStorage no entran. -----

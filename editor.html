@@ -48,15 +48,40 @@
                 <button type="button" class="herramienta" data-herramienta="borrar" title="Borrar (tecla B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.500 4 6 6-9 9H7.500L3.500 15z"/><path d="m9 9.500 6 6M7.500 19H21"/></svg>Borrar</button>
                 <button type="button" class="herramienta" data-herramienta="mover" title="Mover (tecla M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9.500 5.500 12 3l2.500 2.500M9.500 18.500 12 21l2.500-2.500M5.500 9.500 3 12l2.500 2.500M18.500 9.500 21 12l-2.500 2.500"/></svg>Mover</button>
             </section>
-            <section>
-                <h2>Terreno</h2>
-                <div id="terrenos" class="terrenos"></div>
-            </section>
-            <section>
-                <h2>Dibujo</h2>
-                <div id="dibujos" class="dibujos"></div>
-                <p id="sin-imagen" class="panel-nota" hidden></p>
-            </section>
+            <fieldset class="opciones" aria-label="Qué pintar">
+                <label><input type="radio" name="capa" value="hexes" checked autocomplete="off">Terreno</label>
+                <label><input type="radio" name="capa" value="objetos" autocomplete="off">Objetos</label>
+            </fieldset>
+            <div id="panel-terreno" class="panel-capa">
+                <section>
+                    <h2>Terreno</h2>
+                    <div id="terrenos" class="terrenos"></div>
+                </section>
+                <section>
+                    <h2>Dibujo</h2>
+                    <div id="dibujos" class="dibujos"></div>
+                    <p id="sin-imagen" class="panel-nota" hidden></p>
+                </section>
+            </div>
+            <div id="panel-objetos" class="panel-capa" hidden>
+                <section>
+                    <h2>Objeto</h2>
+                    <div id="objetos" class="terrenos"></div>
+                </section>
+                <section id="propiedades-objeto" class="propiedades">
+                    <label class="tilde"><input type="checkbox" id="frena" autocomplete="off">Frena el paso</label>
+                    <fieldset class="opciones">
+                        <legend>Tapa la visión</legend>
+                        <label><input type="radio" name="tapa" value="todo" autocomplete="off">Sí</label>
+                        <label><input type="radio" name="tapa" value="agachado" autocomplete="off">Agachado</label>
+                        <label><input type="radio" name="tapa" value="nada" autocomplete="off">No</label>
+                    </fieldset>
+                </section>
+                <section id="propiedades-puerta" class="propiedades" hidden>
+                    <label class="tilde"><input type="checkbox" id="abierta" autocomplete="off">Empieza abierta</label>
+                    <p class="panel-nota">Cerrada, frena el paso y tapa la visión. Al jugar, se abre y se cierra tocándola.</p>
+                </section>
+            </div>
         </aside>
         <canvas id="tablero" class="tablero" role="img" aria-label="Mapa"></canvas>
     </main>

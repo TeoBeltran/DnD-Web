@@ -3,6 +3,10 @@
 export const RAIZ3 = Math.sqrt(3);
 
 export const clave = (q, r) => `${q},${r}`;
+export function deClave(k) {
+    const [q, r] = k.split(',').map(Number);
+    return { q, r };
+}
 export const qDeColumna = (columna, fila) => columna - (fila - (fila & 1)) / 2;
 export const centro = (q, r, T) => ({ x: T * RAIZ3 * (q + r / 2), y: T * 1.5 * r });
 
@@ -21,6 +25,19 @@ export function trazarHex(ctx, x, y, T) {
         if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
     }
     ctx.closePath();
+}
+
+// Borde exterior de una zona. "claves" es un Set y centroDe(q, r) devuelve { x, y } en pantalla.
+export function trazarContorno(ctx, claves, centroDe, T) {
+    for (const k of claves) {
+        const { q, r } = deClave(k);
+        const { x, y } = centroDe(q, r);
+        VECINOS.forEach(([dq, dr], i) => {
+            if (claves.has(clave(q + dq, r + dr))) return;
+            ctx.moveTo(...punta(x, y, T, i));
+            ctx.lineTo(...punta(x, y, T, (i + 1) % 6));
+        });
+    }
 }
 
 export const columnaDeQ = (q, fila) => q + (fila - (fila & 1)) / 2;

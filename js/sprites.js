@@ -57,8 +57,8 @@ export function sprite(tipo, variante, T) {
     return canvas;
 }
 
-// Canvas suelto con un terreno, para los botones del panel.
-export function muestra(tipo, variante, T) {
+// Canvas suelto para los botones del panel. dibujoDe(T) devuelve un canvas de lado 2T.
+export function muestra(dibujoDe, T) {
     const escala = window.devicePixelRatio || 1;
     const canvas = document.createElement('canvas');
     const ancho = Math.ceil(T * RAIZ3), alto = Math.ceil(T * 2);
@@ -69,6 +69,6 @@ export function muestra(tipo, variante, T) {
     const lado = T * 2 * escala;
     const ctx = canvas.getContext('2d');
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(sprite(tipo, variante, T * escala), (canvas.width - lado) / 2, (canvas.height - lado) / 2, lado, lado);
+    ctx.drawImage(dibujoDe(T * escala), (canvas.width - lado) / 2, (canvas.height - lado) / 2, lado, lado);
     return canvas;
 }

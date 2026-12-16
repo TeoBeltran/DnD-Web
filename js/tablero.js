@@ -5,9 +5,12 @@
 // Pantalla táctil: dos dedos hacen zoom y desplazan.
 import { RAIZ3, VECINOS, centro, clave, dentroDelMapa, pixelAHex, punta, qDeColumna, trazarHex } from './hex.js';
 import { sprite } from './sprites.js';
+import { NIEBLA, OSCURO } from './vision.js';
+import { ejeDePuerta, objetoEn, spriteObjeto } from './objetos.js';
 
 const T_MAXIMO = 110;
 const MARGEN = 28;          // aire alrededor del mapa al encuadrarlo
+const QUIETO = 5;           // píxeles: si se mueve menos que esto, es un toque y no un arrastre
 const MINIMO_VISIBLE = 90;  // píxeles del mapa que siempre quedan a la vista
 
 export class Tablero {
@@ -15,11 +18,14 @@ export class Tablero {
     // y, después, el punto { x, y } de la pantalla.
     alPresionar = () => false;  // devolver true para quedarse con el arrastre; si no, se desplaza
     alArrastrar = () => {};
+    alTocar = () => {};         // clic o toque corto que no usó alPresionar
     alSoltar = () => {};
     alCancelar = () => {};      // el arrastre se cortó o se convirtió en un gesto de dos dedos
     alCambiarZoom = () => {};
     alPasar = () => {};         // el mouse entró a otro hexágono. null = fuera del mapa
     alDibujar = () => {};       // para dibujar encima del mapa. Recibe el ctx
+    puertas = {};               // puertas abiertas o cerradas jugando: ver objetos.js
+    vision = null;              // { estado, detalle } de vision.js. null = se ve todo
     resaltarSobre = true;       // marcar el hexágono que está bajo el mouse
 
     #modoMover = false;
@@ -27,6 +33,7 @@ export class Tablero {
     #cursor = 'crosshair';
     #gesto = null;              // 'herramienta', 'mover', 'dosDedos' o 'espera'
     #sobre = null;
+    #toque = null;              // dónde empezó un posible toque
     #pedido = 0;
 
     constructor(canvas, mapa) {
@@ -119,6 +126,8 @@ export class Tablero {
             vacio: estilo.getPropertyValue('--hex-vacio'),
             linea: estilo.getPropertyValue('--hex-linea'),
             resalte: estilo.getPropertyValue('--accion'),
+            niebla: estilo.getPropertyValue('--niebla'),
+            nieblaClara: estilo.getPropertyValue('--niebla-clara'),
         };
     }
 
@@ -145,10 +154,22 @@ export class Tablero {
         const conLineas = T > 3.5;
         const lado = (T + 0.6) * 2;     // apenas más grande, para que no se vean juntas
         const pintados = [];
+        const conObjeto = [];
+        const niebla = new Path2D(), nieblaClara = new Path2D(), sombra = new Path2D();
         for (let r = fila0; r <= fila1; r++) {
             for (let c = col0; c <= col1; c++) {
                 const x = ox + paso * (c + (r & 1) / 2), y = oy + T * 1.5 * r;
-                const hex = hexes[clave(qDeColumna(c, r), r)];
+                const q = qDeColumna(c, r), k = clave(q, r);
+                const i = r * columnas + c;
+                const estado = this.vision?.estado[i];
+                if (estado === NIEBLA) {
+                    trazarHex(niebla, x, y, T + 0.6);
+                    if ((c * 7 + r * 13 + (c * r) % 5) % 4 === 0) trazarHex(nieblaClara, x, y, T + 0.6);
+                    continue;
+                }
+                if (estado === OSCURO) trazarHex(sombra, x, y, T + 0.3);
+                const hex = hexes[k];
+                if (mapa.objetos[k] && (!this.vision || this.vision.detalle[i])) conObjeto.push({ objeto: objetoEn(mapa, k, this.puertas), q, r, x, y });
                 if (hex) pintados.push(hex, x, y);
                 else trazarHex(vacios, x, y, T + 0.3);
                 if (conLineas) this.#trazarLados(lineas, x, y, c, r);
@@ -163,6 +184,16 @@ export class Tablero {
         ctx.strokeStyle = this.colores.linea;
         ctx.lineWidth = 1;
         ctx.stroke(lineas);
+        for (const { objeto, q, r, x, y } of conObjeto) {
+            const eje = objeto.tipo === 'puerta' ? ejeDePuerta(mapa, q, r) : 0;
+            ctx.drawImage(spriteObjeto(objeto, eje, T * escala), x - T, y - T, T * 2, T * 2);
+        }
+        ctx.fillStyle = 'rgba(6, 16, 24, 0.58)';
+        ctx.fill(sombra);
+        ctx.fillStyle = this.colores.niebla;
+        ctx.fill(niebla);
+        ctx.fillStyle = this.colores.nieblaClara;
+        ctx.fill(nieblaClara);
 
         if (this.#sobre && this.resaltarSobre && !this.#modoMover) this.marcarHex(this.#sobre, this.colores.resalte);
         this.alDibujar(ctx);
@@ -229,11 +260,13 @@ export class Tablero {
             this.#punteros.set(evento.pointerId, p);
             if (this.#punteros.size === 2) {
                 if (this.#gesto === 'herramienta') this.alCancelar();
+                this.#toque = null;
                 this.#gesto = 'dosDedos';
                 this.#resaltar(null);
             } else {
                 const usar = evento.button === 0 && !this.#modoMover;
                 this.#gesto = usar && this.alPresionar(this.hexEn(p.x, p.y), p) ? 'herramienta' : 'mover';
+                this.#toque = usar && this.#gesto === 'mover' ? p : null;
             }
             this.#actualizarCursor();
         });
@@ -252,6 +285,7 @@ export class Tablero {
                 return;
             }
             this.#punteros.set(evento.pointerId, p);
+            if (this.#toque && Math.hypot(p.x - this.#toque.x, p.y - this.#toque.y) > QUIETO) this.#toque = null;
             if (this.#gesto === 'mover') this.mover(p.x - anterior.x, p.y - anterior.y);
             if (this.#gesto === 'herramienta') this.alArrastrar(this.hexEn(p.x, p.y), p);
         });
@@ -259,6 +293,8 @@ export class Tablero {
         const soltar = evento => {
             if (!this.#punteros.delete(evento.pointerId)) return;
             if (this.#gesto === 'herramienta') evento.type === 'pointerup' ? this.alSoltar() : this.alCancelar();
+            if (this.#toque && evento.type === 'pointerup') this.alTocar(this.hexEn(this.#toque.x, this.#toque.y));
+            this.#toque = null;
             // Al levantar un dedo de dos, el otro no hace nada hasta que también se levante.
             this.#gesto = this.#punteros.size ? 'espera' : null;
             this.#actualizarCursor();

@@ -1,6 +1,7 @@
 // Mapa decorativo del menú principal: costa generada por código, una ficha y su alcance.
 // No usa ni modifica los mapas guardados.
-import { RAIZ3, VECINOS, centro, clave, punta, qDeColumna, trazarHex } from './hex.js';
+import { RAIZ3, centro, clave, punta, qDeColumna, trazarContorno, trazarHex } from './hex.js';
+import { alcance } from './movimiento.js';
 
 const canvas = document.getElementById('portada');
 const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
@@ -66,26 +67,6 @@ function generar(ancho, alto) {
 }
 
 const costo = tipo => ({ arena: 1, pasto: 1, bosque: 2 })[tipo] ?? Infinity;
-
-function alcance(hexes, inicio) {
-    const gasto = new Map([[clave(inicio.q, inicio.r), 0]]);
-    const pendientes = [inicio];
-    while (pendientes.length) {
-        pendientes.sort((a, b) => gasto.get(clave(a.q, a.r)) - gasto.get(clave(b.q, b.r)));
-        const actual = pendientes.shift();
-        for (const [dq, dr] of VECINOS) {
-            const k = clave(actual.q + dq, actual.r + dr);
-            const vecino = hexes.get(k);
-            if (!vecino) continue;
-            const total = gasto.get(clave(actual.q, actual.r)) + costo(vecino.tipo);
-            if (total <= PUNTOS && total < (gasto.get(k) ?? Infinity)) {
-                gasto.set(k, total);
-                pendientes.push(vecino);
-            }
-        }
-    }
-    return gasto;
-}
 
 function dibujarTerreno(ctx, { T, hexes }, C) {
     for (const { x, y, tipo, q, r } of hexes.values()) {
@@ -162,22 +143,14 @@ function dibujarFicha(ctx, hex, T, color) {
     circulo(ctx, hex.x, hex.y, radio * 0.80, color);
 }
 
-function dibujarAlcance(ctx, { T, hexes }, gasto, hasta) {
-    const dentro = k => (gasto.get(k) ?? Infinity) <= hasta;
+function dibujarAlcance(ctx, { T, hexes }, costos, hasta) {
+    const zona = new Set([...costos.keys()].filter(k => costos.get(k) <= hasta));
     ctx.beginPath();
-    for (const k of gasto.keys()) if (dentro(k)) trazarHex(ctx, hexes.get(k).x, hexes.get(k).y, T);
+    for (const k of zona) trazarHex(ctx, hexes.get(k).x, hexes.get(k).y, T);
     ctx.fillStyle = 'rgba(255,200,70,.34)';
     ctx.fill();
     ctx.beginPath();
-    for (const k of gasto.keys()) {
-        if (!dentro(k)) continue;
-        const { q, r, x, y } = hexes.get(k);
-        VECINOS.forEach(([dq, dr], i) => {
-            if (dentro(clave(q + dq, r + dr))) return;
-            ctx.moveTo(...punta(x, y, T, i));
-            ctx.lineTo(...punta(x, y, T, (i + 1) % 6));
-        });
-    }
+    trazarContorno(ctx, zona, (q, r) => hexes.get(clave(q, r)), T);
     ctx.strokeStyle = '#f0b232';
     ctx.lineWidth = Math.max(2.5, T * 0.1);
     ctx.lineCap = 'round';
@@ -206,7 +179,7 @@ function dibujar(animar) {
     let mejor = null;
     for (const h of mundo.hexes.values()) {
         if (costo(h.tipo) !== 1 || lejos(h) > 8) continue;
-        const gasto = alcance(mundo.hexes, h);
+        const gasto = alcance(h, PUNTOS, (q, r) => costo(mundo.hexes.get(clave(q, r))?.tipo));
         const puntaje = gasto.size - lejos(h) * 4;
         if (!mejor || puntaje > mejor.puntaje) mejor = { hex: h, gasto, puntaje };
     }
