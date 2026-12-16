@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jugar - Tablero de D&amp;D</title>
+    <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/estilos.css">
+    <script src="js/tema.js"></script>
+</head>
+<body class="pagina pagina-editor">
+    <header class="cabecera cabecera-editor">
+        <a class="btn btn-volver" id="volver" href="index.html" title="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Volver</a>
+        <div id="herramientas-mapa" class="cabecera-mapa" hidden>
+            <h1 id="nombre" class="editor-nombre"></h1>
+            <span id="tamano" class="editor-dato editor-guardado"></span>
+            <div class="grupo">
+                <button type="button" id="btn-alejar" class="btn-icono" title="Alejar" aria-label="Alejar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+                <span id="zoom" class="zoom"></span>
+                <button type="button" id="btn-acercar" class="btn-icono" title="Acercar" aria-label="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+                <button type="button" id="btn-encuadrar" class="btn-icono" title="Ver el mapa entero" aria-label="Ver el mapa entero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+            </div>
+            <a id="btn-editar" class="btn btn-chico">Editar mapa</a>
+        </div>
+        <button type="button" id="btn-tema" class="btn-tema">
+            <svg class="icono-luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+            <svg class="icono-sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg>
+        </button>
+    </header>
+
+    <main id="elegir" class="contenido">
+        <div class="titulo-fila"><h1>¿Qué mapa jugamos?</h1></div>
+        <p id="mensaje" class="estado">Cargando mapas…</p>
+        <p id="ir-a-mapas" hidden><a class="btn btn-principal" href="mapas.html">Ir a Mis mapas</a></p>
+        <div id="lista-mapas" class="lista-mapas"></div>
+    </main>
+
+    <main id="partida" class="editor" hidden>
+        <aside class="panel" aria-label="Fichas">
+            <button type="button" id="btn-agregar" class="btn btn-principal">Agregar ficha</button>
+            <ul id="fichas" class="fichas"></ul>
+            <p id="sin-fichas" class="panel-nota">Todavía no hay fichas. Agregá una y arrastrala en el mapa para moverla.</p>
+        </aside>
+        <canvas id="tablero" class="tablero" role="img" aria-label="Mapa con fichas"></canvas>
+    </main>
+
+    <template id="plantilla-mapa">
+        <a class="mapa mapa-enlace">
+            <span class="mapa-vista"><canvas></canvas></span>
+            <h2 class="mapa-nombre"></h2>
+            <p class="mapa-tamano"></p>
+        </a>
+    </template>
+
+    <template id="plantilla-ficha">
+        <li class="ficha">
+            <button type="button" class="ficha-elegir"><canvas aria-hidden="true"></canvas><span class="ficha-nombre"></span></button>
+            <button type="button" class="btn-icono editar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg></button>
+            <button type="button" class="btn-icono quitar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.500 7V4h5v3M6.500 7l1 13h9l1-13"/></svg></button>
+        </li>
+    </template>
+
+    <template id="plantilla-aspecto">
+        <div class="aspecto">
+            <fieldset class="colores"><legend>Color</legend></fieldset>
+            <label class="campo campo-letras">Letras<input type="text" autocomplete="off"></label>
+            <div class="aspecto-imagen">
+                <canvas aria-hidden="true"></canvas>
+                <button type="button" class="btn btn-chico subir">Elegir imagen</button>
+                <button type="button" class="btn-texto sacar">Sacar imagen</button>
+                <input type="file" accept="image/*" hidden>
+            </div>
+        </div>
+    </template>
+
+    <script>
+        // Los módulos de JavaScript no funcionan abriendo el archivo con doble clic.
+        if (location.protocol === 'file:') {
+            document.getElementById('mensaje').textContent =
+                'Esta pantalla necesita un servidor local. Abrila con Live Server desde VS Code.';
+        }
+    </script>
+    <script type="module" src="js/jugar.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editor de mapas - Tablero de D&amp;D</title>
+    <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/estilos.css">
+    <script src="js/tema.js"></script>
+</head>
+<body class="pagina pagina-editor">
+    <header class="cabecera cabecera-editor">
+        <a class="btn btn-volver" href="mapas.html" title="Volver a Mis mapas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Volver</a>
+        <div id="herramientas-mapa" class="cabecera-mapa" hidden>
+            <h1 id="nombre" class="editor-nombre"></h1>
+            <span id="tamano" class="editor-dato"></span>
+            <span id="guardado" class="editor-dato editor-guardado" role="status">Guardado</span>
+            <div class="grupo">
+                <button type="button" id="btn-deshacer" class="btn-icono" title="Deshacer (Ctrl + Z)" aria-label="Deshacer (Ctrl + Z)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 4 9l4 4"/><path d="M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></svg></button>
+                <button type="button" id="btn-rehacer" class="btn-icono" title="Rehacer (Ctrl + Y)" aria-label="Rehacer (Ctrl + Y)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 5 4 4-4 4"/><path d="M20 9H10a5.5 5.5 0 0 0 0 11h3"/></svg></button>
+            </div>
+            <div class="grupo">
+                <button type="button" id="btn-alejar" class="btn-icono" title="Alejar" aria-label="Alejar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+                <span id="zoom" class="zoom"></span>
+                <button type="button" id="btn-acercar" class="btn-icono" title="Acercar" aria-label="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+                <button type="button" id="btn-encuadrar" class="btn-icono" title="Ver el mapa entero" aria-label="Ver el mapa entero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+            </div>
+            <a id="btn-jugar" class="btn btn-chico">Jugar</a>
+        </div>
+        <button type="button" id="btn-tema" class="btn-tema">
+            <svg class="icono-luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+            <svg class="icono-sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg>
+        </button>
+    </header>
+
+    <main id="aviso" class="contenido">
+        <p id="mensaje" class="estado">Cargando mapa…</p>
+        <p><a class="volver" href="mapas.html">Ir a Mis mapas</a></p>
+    </main>
+
+    <main id="editor" class="editor" hidden>
+        <aside class="panel" aria-label="Herramientas">
+            <section class="panel-herramientas" aria-label="Herramienta">
+                <button type="button" class="herramienta" data-herramienta="pincel" title="Pincel (tecla P)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4c-3 .5-8 4.500-10.500 8l2.500 2.500C15.500 12 19.500 7 20 4z"/><path d="M9 13.500c-2.500 0-3.500 1.500-3.500 3.500 0 1.500-1 2.500-2 3 4 .8 8-.5 8-4"/></svg>Pincel</button>
+                <button type="button" class="herramienta" data-herramienta="linea" title="Línea (tecla L)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 17.500l11-11"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/></svg>Línea</button>
+                <button type="button" class="herramienta" data-herramienta="rectangulo" title="Rectángulo (tecla C)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/></svg>Rectángulo</button>
+                <button type="button" class="herramienta" data-herramienta="rellenar" title="Rellenar (tecla R)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 3.500 8 8-7 7a2 2 0 0 1-2.800 0L4 13.300a2 2 0 0 1 0-2.800z"/><path d="M4 12h14.500M20.500 15.500s1.500 2 1.500 3.200a1.500 1.500 0 0 1-3 0c0-1.200 1.500-3.200 1.500-3.200z"/></svg>Rellenar</button>
+                <button type="button" class="herramienta" data-herramienta="borrar" title="Borrar (tecla B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.500 4 6 6-9 9H7.500L3.500 15z"/><path d="m9 9.500 6 6M7.500 19H21"/></svg>Borrar</button>
+                <button type="button" class="herramienta" data-herramienta="mover" title="Mover (tecla M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9.500 5.500 12 3l2.500 2.500M9.500 18.500 12 21l2.500-2.500M5.500 9.500 3 12l2.500 2.500M18.500 9.500 21 12l-2.500 2.500"/></svg>Mover</button>
+            </section>
+            <section>
+                <h2>Terreno</h2>
+                <div id="terrenos" class="terrenos"></div>
+            </section>
+            <section>
+                <h2>Dibujo</h2>
+                <div id="dibujos" class="dibujos"></div>
+                <p id="sin-imagen" class="panel-nota" hidden></p>
+            </section>
+        </aside>
+        <canvas id="tablero" class="tablero" role="img" aria-label="Mapa"></canvas>
+    </main>
+
+    <script>
+        // Los módulos de JavaScript no funcionan abriendo el archivo con doble clic.
+        if (location.protocol === 'file:') {
+            document.getElementById('mensaje').textContent =
+                'Esta pantalla necesita un servidor local. Abrila con Live Server desde VS Code.';
+        }
+    </script>
+    <script type="module" src="js/editor.js"></script>
+</body>
+</html>
