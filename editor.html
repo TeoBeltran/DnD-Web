@@ -25,6 +25,7 @@
                 <button type="button" id="btn-acercar" class="btn-icono" title="Acercar" aria-label="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
                 <button type="button" id="btn-encuadrar" class="btn-icono" title="Ver el mapa entero" aria-label="Ver el mapa entero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
             </div>
+            <button type="button" id="btn-exportar" class="btn btn-chico">Exportar</button>
             <a id="btn-jugar" class="btn btn-chico">Jugar</a>
         </div>
         <button type="button" id="btn-tema" class="btn-tema">
@@ -40,7 +41,7 @@
 
     <main id="editor" class="editor" hidden>
         <aside class="panel" aria-label="Herramientas">
-            <section class="panel-herramientas" aria-label="Herramienta">
+            <section id="panel-herramientas" class="panel-herramientas" aria-label="Herramienta">
                 <button type="button" class="herramienta" data-herramienta="pincel" title="Pincel (tecla P)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4c-3 .5-8 4.500-10.500 8l2.500 2.500C15.500 12 19.500 7 20 4z"/><path d="M9 13.500c-2.500 0-3.500 1.500-3.500 3.500 0 1.500-1 2.500-2 3 4 .8 8-.5 8-4"/></svg>Pincel</button>
                 <button type="button" class="herramienta" data-herramienta="linea" title="Línea (tecla L)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 17.500l11-11"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/></svg>Línea</button>
                 <button type="button" class="herramienta" data-herramienta="rectangulo" title="Rectángulo (tecla C)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/></svg>Rectángulo</button>
@@ -51,6 +52,7 @@
             <fieldset class="opciones" aria-label="Qué pintar">
                 <label><input type="radio" name="capa" value="hexes" checked autocomplete="off">Terreno</label>
                 <label><input type="radio" name="capa" value="objetos" autocomplete="off">Objetos</label>
+                <label><input type="radio" name="capa" value="eventos" autocomplete="off">Eventos</label>
             </fieldset>
             <div id="panel-terreno" class="panel-capa">
                 <section>
@@ -81,6 +83,10 @@
                     <label class="tilde"><input type="checkbox" id="abierta" autocomplete="off">Empieza abierta</label>
                     <p class="panel-nota">Cerrada, frena el paso y tapa la visión. Al jugar, se abre y se cierra tocándola.</p>
                 </section>
+            </div>
+            <div id="panel-eventos" class="panel-capa" hidden>
+                <p class="panel-nota">Trampas, cofres, diálogos y lo que quieras. Tocá un hexágono para agregar uno. Arrastrá una marca para moverla de lugar.</p>
+                <ul id="eventos" class="eventos"></ul>
             </div>
         </aside>
         <canvas id="tablero" class="tablero" role="img" aria-label="Mapa"></canvas>

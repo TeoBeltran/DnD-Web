@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="css/estilos.css">
     <script src="js/tema.js"></script>
 </head>
-<body class="pagina pagina-editor">
+<body class="pagina pagina-editor pagina-jugar">
     <header class="cabecera cabecera-editor">
         <a class="btn btn-volver" id="volver" href="index.html" title="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Volver</a>
         <div id="herramientas-mapa" class="cabecera-mapa" hidden>
@@ -22,7 +22,8 @@
                 <button type="button" id="btn-encuadrar" class="btn-icono" title="Ver el mapa entero" aria-label="Ver el mapa entero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
             </div>
             <label class="ver-como">Ver como <select id="ver-como" autocomplete="off"></select></label>
-            <button type="button" id="btn-dados" class="btn btn-chico" aria-expanded="false" aria-controls="dados">Dados</button>
+            <button type="button" id="btn-dm" class="btn btn-chico" data-panel="panel-dm" aria-expanded="false" aria-controls="panel-dm">DM</button>
+            <button type="button" id="btn-dados" class="btn btn-chico" data-panel="dados" aria-expanded="false" aria-controls="dados">Dados</button>
             <a id="btn-editar" class="btn btn-chico">Editar mapa</a>
         </div>
         <button type="button" id="btn-tema" class="btn-tema">
@@ -48,7 +49,7 @@
                 <button type="button" id="btn-siguiente" class="btn btn-principal">Terminar turno</button>
                 <button type="button" id="btn-correr" class="btn"></button>
                 <p id="turno-accion" class="turno-accion"></p>
-                <label class="tilde"><input type="checkbox" id="sin-limite">Mover sin límite</label>
+                <label class="tilde tilde-libre"><input type="checkbox" id="sin-limite" autocomplete="off">Mover cualquier ficha, sin límite</label>
             </section>
             <div class="panel-acciones">
                 <button type="button" id="btn-combate" class="btn">Iniciar combate</button>
@@ -70,10 +71,59 @@
             <canvas id="tablero" class="tablero" role="img" aria-label="Mapa con fichas"></canvas>
             <p id="nota" class="nota" role="status"></p>
         </div>
-        <aside id="dados" class="panel panel-dados" aria-label="Dados" hidden>
+        <aside id="panel-dm" class="panel panel-derecho" aria-label="Panel del DM" hidden>
+            <div class="panel-titulo"><h2>DM</h2><button type="button" class="btn-icono cerrar-panel" title="Cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+            <section class="seccion-dm">
+                <h3>Ventana de mesa</h3>
+                <p class="panel-nota">Es la que compartís con los jugadores. No muestra nada secreto. Dejá a la vista al menos una parte: si la tapás del todo o la minimizás, puede congelarse para los demás.</p>
+                <button type="button" id="btn-mesa" class="btn btn-principal">Abrir ventana de mesa</button>
+                <label class="ver-como">Muestra lo que ve <select id="mesa-ve" autocomplete="off"></select></label>
+                <label class="tilde"><input type="checkbox" id="mesa-sigue" autocomplete="off">Sigue mi zoom y posición</label>
+                <div id="mostrando" class="mostrando" hidden>
+                    <p id="mostrando-que"></p>
+                    <button type="button" id="btn-dejar-de-mostrar" class="btn btn-chico">Dejar de mostrar</button>
+                </div>
+            </section>
+            <section class="seccion-dm">
+                <h3>Trampas y eventos</h3>
+                <label class="tilde"><input type="checkbox" id="resaltar" autocomplete="off">Resaltar en el mapa</label>
+                <ul id="eventos" class="eventos"></ul>
+                <p id="sin-eventos" class="panel-nota">Todavía no hay. Agregalos acá o en el editor del mapa.</p>
+                <button type="button" id="btn-nuevo-evento" class="btn">Agregar evento</button>
+            </section>
+            <section class="seccion-dm">
+                <label class="notas"><span>Notas</span><textarea id="notas" rows="8" maxlength="20000" autocomplete="off"></textarea></label>
+                <p id="notas-estado" class="panel-nota" role="status"></p>
+            </section>
+        </aside>
+        <aside id="panel-evento" class="panel panel-derecho" aria-label="Evento" hidden>
+            <div class="panel-titulo"><button type="button" id="ev-volver" class="btn-texto">Ver todos</button><button type="button" class="btn-icono cerrar-panel" title="Cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+            <div>
+                <p id="ev-clase" class="evento-clase"></p>
+                <h2 id="ev-nombre"></h2>
+            </div>
+            <div id="ev-nota" class="nota-dm"><h3>Solo para vos</h3><p id="ev-nota-texto" class="pagina-texto"></p></div>
+            <div class="evento-vista">
+                <div class="evento-cual"><span id="ev-cual"></span><button type="button" id="ev-primera" class="btn-texto">Ir a la primera</button></div>
+                <div id="ev-pagina" class="evento-pagina"></div>
+            </div>
+            <div class="evento-botones">
+                <button type="button" id="ev-mostrar" class="btn"></button>
+                <button type="button" id="ev-grande" class="btn">Ver en grande acá</button>
+            </div>
+            <div>
+                <label id="ev-fila-revelado" class="tilde"><input type="checkbox" id="ev-revelado" autocomplete="off">Los jugadores ven la marca</label>
+                <label class="tilde"><input type="checkbox" id="ev-hecho" autocomplete="off">Ya pasó</label>
+            </div>
+            <div class="evento-pie">
+                <button type="button" id="ev-editar" class="btn btn-chico">Editar</button>
+                <button type="button" id="ev-borrar" class="btn-texto btn-borrar">Borrar</button>
+            </div>
+        </aside>
+        <aside id="dados" class="panel panel-derecho panel-dados" aria-label="Dados" hidden>
             <div class="panel-titulo">
                 <h2>Dados</h2>
-                <button type="button" id="btn-cerrar-dados" class="btn-icono" title="Cerrar" aria-label="Cerrar dados"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+                <button type="button" class="btn-icono cerrar-panel" title="Cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
             </div>
             <div id="resultado" class="resultado" role="status" hidden>
                 <p id="resultado-titulo"></p>
@@ -97,6 +147,7 @@
                 <button type="button" id="btn-limpiar" class="btn-texto">Limpiar</button>
                 <button type="button" id="btn-tirar" class="btn btn-principal">Tirar</button>
             </div>
+            <label class="tilde"><input type="checkbox" id="secreta" autocomplete="off">Tirada secreta: no sale en la mesa</label>
             <div>
                 <h3 id="historial-titulo">Anteriores</h3>
                 <ol id="historial" class="historial"></ol>

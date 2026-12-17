@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mesa - Tablero de D&amp;D</title>
+    <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/estilos.css">
+    <script src="js/tema.js"></script>
+</head>
+<body class="pagina-mesa">
+    <p id="mesa-mensaje" class="mesa-mensaje">Cargando…</p>
+    <main id="mesa" class="mesa" hidden>
+        <canvas id="tablero" class="tablero" role="img" aria-label="Mapa"></canvas>
+        <section id="mesa-turno" class="mesa-turno" aria-label="Turnos" hidden>
+            <p id="mesa-ronda" class="turno-ronda"></p>
+            <h1 id="mesa-nombre"></h1>
+            <p id="mesa-movimiento"></p>
+            <ol id="mesa-orden" class="mesa-orden"></ol>
+        </section>
+        <p id="mesa-quien" class="mesa-quien" hidden></p>
+        <div class="mesa-botones">
+            <button type="button" id="btn-encuadrar" class="btn-icono" title="Ver el mapa entero" aria-label="Ver el mapa entero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.500 9 5l6 2.500L21 5v11.500L15 19l-6-2.500L3 19zM9 5v11.500M15 7.500V19"/></svg></button>
+            <button type="button" id="btn-completa" class="btn-icono" title="Pantalla completa" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        </div>
+        <div id="mesa-tirada" class="mesa-tirada" role="status" hidden>
+            <p id="mesa-tirada-titulo"></p>
+            <p id="mesa-tirada-total" class="resultado-total"></p>
+            <p id="mesa-tirada-detalle" class="resultado-detalle"></p>
+        </div>
+        <div id="mesa-pagina" class="mesa-pagina" aria-live="polite" hidden></div>
+    </main>
+    <script type="module" src="js/mesa.js"></script>
+</body>
+</html>

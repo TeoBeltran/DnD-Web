@@ -22,6 +22,7 @@ export class Tablero {
     alSoltar = () => {};
     alCancelar = () => {};      // el arrastre se cortó o se convirtió en un gesto de dos dedos
     alCambiarZoom = () => {};
+    alMover = () => {};         // cambió el zoom o la posición
     alPasar = () => {};         // el mouse entró a otro hexágono. null = fuera del mapa
     alDibujar = () => {};       // para dibujar encima del mapa. Recibe el ctx
     puertas = {};               // puertas abiertas o cerradas jugando: ver objetos.js
@@ -97,6 +98,7 @@ export class Tablero {
         this.oy += dy;
         this.#limitar();
         this.dibujar();
+        this.alMover();
     }
 
     #limitar() {
@@ -110,11 +112,27 @@ export class Tablero {
     #cambioZoom() {
         this.alCambiarZoom(this.T / 40);    // 100 % equivale a un radio de 40 píxeles
         this.dibujar();
+        this.alMover();
     }
 
     centroDe(q, r) {
         const { x, y } = centro(q, r, this.T);
         return { x: this.ox + x, y: this.oy + y };
+    }
+
+    // Qué parte del mapa se ve, medida en radios T, para que otra ventana muestre lo mismo.
+    get camara() {
+        return {
+            x: (this.ancho / 2 - this.ox) / this.T, y: (this.alto / 2 - this.oy) / this.T,
+            medioAncho: this.ancho / 2 / this.T, medioAlto: this.alto / 2 / this.T,
+        };
+    }
+
+    set camara({ x, y, medioAncho, medioAlto }) {
+        this.T = Math.min(T_MAXIMO, this.ancho / 2 / medioAncho, this.alto / 2 / medioAlto);
+        this.ox = this.ancho / 2 - x * this.T;
+        this.oy = this.alto / 2 - y * this.T;
+        this.#cambioZoom();
     }
 
     hexEn(x, y) { return pixelAHex(x - this.ox, y - this.oy, this.T); }

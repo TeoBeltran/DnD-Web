@@ -29,7 +29,7 @@ export function duplicarMapa(mapa) {
 const ladoValido = n => Number.isInteger(n) && n >= 1 && n <= MAX_LADO;
 
 // Las claves son axiales: "q,r".
-function claveDentroDelMapa(clave, columnas, filas) {
+export function claveDentroDelMapa(clave, columnas, filas) {
     const partes = /^(-?\d+),(\d+)$/.exec(clave);
     return partes !== null && dentroDelMapa(Number(partes[1]), Number(partes[2]), columnas, filas);
 }

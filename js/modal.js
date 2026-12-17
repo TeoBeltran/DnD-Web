@@ -9,16 +9,35 @@ function crearElemento(etiqueta, clase, texto) {
 
 // campos:    [{ id, etiqueta, mitad (ocupa media fila), ...propiedades del <input> }]
 // contenido: elemento HTML opcional, debajo de los campos
+// ancho:     true para contenido largo. El título, con una X para cerrar, y los botones quedan fijos
+// confirmarCancelar: () => true si se puede cerrar sin guardar, o una promesa de eso
 // alAceptar: async (valores) => {}. Si lanza un Error, se muestra y el modal queda abierto.
 // Devuelve true si se aceptó y false si se canceló.
-export function abrirModal({ titulo, texto, campos = [], contenido, aceptar = 'Aceptar', cancelar = 'Cancelar', peligro = false, alAceptar }) {
+export function abrirModal({
+    titulo, texto, campos = [], contenido, aceptar = 'Aceptar', cancelar = 'Cancelar', peligro = false, ancho = false,
+    confirmarCancelar = () => true, alAceptar,
+}) {
     return new Promise(resolver => {
-        const dialogo = crearElemento('dialog', 'modal');
+        const dialogo = crearElemento('dialog', ancho ? 'modal modal-ancho' : 'modal');
         const form = crearElemento('form');
-        const h2 = crearElemento('h2', '', titulo);
-        h2.id = 'modal-titulo';
-        dialogo.setAttribute('aria-labelledby', h2.id);
-        form.append(h2);
+        const cerrar = async () => { if (await confirmarCancelar()) dialogo.close(); };
+        const cabecera = crearElemento('div', 'modal-cabecera');
+        if (titulo) {
+            const h2 = crearElemento('h2', '', titulo);
+            h2.id = 'modal-titulo';
+            dialogo.setAttribute('aria-labelledby', h2.id);
+            cabecera.append(h2);
+        }
+        if (ancho) {
+            const equis = crearElemento('button', 'btn-icono modal-equis');
+            equis.type = 'button';
+            equis.title = 'Cerrar';
+            equis.setAttribute('aria-label', 'Cerrar');
+            equis.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+            equis.addEventListener('click', cerrar);
+            cabecera.append(equis);
+        }
+        form.append(cabecera);
         if (texto) form.append(crearElemento('p', '', texto));
 
         const grupo = crearElemento('div', 'campos');
@@ -32,6 +51,13 @@ export function abrirModal({ titulo, texto, campos = [], contenido, aceptar = 'A
         if (inputs.length) form.append(grupo);
         if (contenido) form.append(contenido);
 
+        // Escape
+        dialogo.addEventListener('cancel', evento => {
+            if (evento.target !== dialogo) return;      // los <input type=file> también lo emiten
+            evento.preventDefault();
+            cerrar();
+        });
+
         const error = crearElemento('p', 'modal-error');
         error.setAttribute('role', 'alert');
         const botones = crearElemento('div', 'modal-botones');
@@ -39,7 +65,7 @@ export function abrirModal({ titulo, texto, campos = [], contenido, aceptar = 'A
         const btnCancelar = cancelar ? crearElemento('button', 'btn', cancelar) : null;
         if (btnCancelar) {
             btnCancelar.type = 'button';
-            btnCancelar.addEventListener('click', () => dialogo.close());
+            btnCancelar.addEventListener('click', cerrar);
             botones.append(btnCancelar);
         }
         botones.append(btnAceptar);

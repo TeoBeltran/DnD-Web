@@ -1,17 +1,25 @@
 // Pantalla "Jugar": muestra un mapa, sin editarlo, las fichas que se mueven encima y los turnos.
-import { listarMapas, cargarMapa, cargarPartida, guardarPartida, guardarImagen, borrarImagen } from './almacenamiento.js';
+import {
+    listarMapas, cargarMapa, cargarPartida, guardarPartida, cargarSecretos, cambiarSecretos, guardarImagen, borrarImagen,
+    emitir, escuchar,
+} from './almacenamiento.js';
 import { nuevoId, MAX_NOMBRE } from './modelo-mapa.js';
-import { COLORES, achicarImagen, dibujarDisco, dibujarEnCanvas, imagenDe, iniciales, prepararImagen } from './fichas.js';
+import { COLORES, achicarImagen, dibujarEnCanvas, imagenDe, iniciales, prepararImagen } from './fichas.js';
 import { cargarImagenes } from './sprites.js';
 import { costoDeEntrar, objetoEn } from './objetos.js';
 import { Tablero } from './tablero.js';
-import { clave, deClave, dentroDelMapa, distancia, qDeColumna, trazarContorno, trazarHex } from './hex.js';
-import { PIES_POR_HEX, alcanceDeFicha } from './movimiento.js';
+import { clave, deClave, dentroDelMapa, distancia, qDeColumna } from './hex.js';
+import { PIES_POR_HEX } from './movimiento.js';
 import { alternarCorrer, definirOrden, gastarMovimiento, puntosDelTurno, puntosQueQuedan, sacarDelCombate, siguienteTurno } from './combate.js';
 import { dibujarVistaPrevia } from './vista-previa.js';
 import { abrirModal, avisar } from './modal.js';
 import { iniciarDados } from './panel-dados.js';
-import { NIEBLA, VISIBLE, calcularVistas, indiceDe, loQueMuestra, recordar } from './vision.js';
+import { VISIBLE, calcularVistas, recordar } from './vision.js';
+import { armarEscena, dibujarEscena, dibujarEtiqueta, dibujarFicha } from './escena.js';
+import { CLASES, marcasParaMesa, nuevoEvento, paginaVacia } from './eventos.js';
+import { borrarEvento, editarEvento } from './form-evento.js';
+import { crearPagina } from './pagina-evento.js';
+import { mostrarPanel, panelAbierto } from './paneles.js';
 
 const $ = id => document.getElementById(id);
 // Con importNode los canvas pueden usar la tipografía de la página; con cloneNode, no.
@@ -50,6 +58,7 @@ async function elegirMapa() {
 // ===== Partida =====
 async function iniciar() {
     const partida = await cargarPartida(mapa.id);
+    let secretos = await cargarSecretos(mapa.id);
     await Promise.all([document.fonts.load("800 20px 'Alegreya Sans'"), ...partida.fichas.map(f => prepararImagen(f.imagen))]);
 
     $('elegir').hidden = true;
@@ -71,33 +80,29 @@ async function iniciar() {
     const fichaEn = ({ q, r }) => partida.fichas.find(f => f.hex === clave(q, r));
     const hexDe = ficha => deClave(ficha.hex);
     const dentro = ({ q, r }) => dentroDelMapa(q, r, mapa.columnas, mapa.filas);
-    const enTurno = () => partida.combate && partida.fichas.find(f => f.id === partida.combate.turno);
     const enPies = puntos => puntos * PIES_POR_HEX;
 
-    // Lo que se ve según "Ver como". El DM ve todo; el grupo y los jugadores, sus propias fichas y
-    // las que estén en un hexágono del todo visible.
-    const esDM = () => partida.verComo === 'dm';
-    const estadoDe = ({ q, r }) => esDM() ? VISIBLE : tablero.vision.estado[indiceDe(mapa, q, r)];
-    const seVe = ficha => esDM() || (partida.verComo === 'grupo' && ficha.bando === 'jugador')
-        || ficha.id === partida.verComo || estadoDe(hexDe(ficha)) === VISIBLE;
-
-    let zona = null;        // alcance de la ficha en turno: { costos, destinos }
-    let deshacibles = [];   // movimientos, corridas, turnos y puertas. Se pierde al salir
+    let escena = null;      // qué se muestra según "Ver como": ver escena.js
+    const enTurno = () => escena.enTurno;
+    const seVe = ficha => escena.seVe(ficha);
+    let deshacibles = [];   // movimientos, corridas, turnos, puertas y eventos. Se pierde al salir
 
     // Único lugar que cambia la partida. Primero guarda y después cambia la pantalla: si el
     // guardado falla, todo queda como estaba.
     async function cambiar(cambios, { sePuedeDeshacer = false, sigueHistorial = false } = {}) {
-        const { fichas, combate, puertas, explorado } = partida;
+        const { fichas, combate, puertas, explorado, eventos } = partida;
         const nueva = { ...partida, ...cambios };
-        const suyo = nueva.fichas.find(f => f.id === nueva.verComo);
-        if (!['dm', 'grupo'].includes(nueva.verComo) && suyo?.bando !== 'jugador') nueva.verComo = 'grupo';
+        const esJugador = id => nueva.fichas.some(f => f.id === id && f.bando === 'jugador');
+        if (!['dm', 'grupo'].includes(nueva.verComo) && !esJugador(nueva.verComo)) nueva.verComo = 'grupo';
+        if (nueva.mesaVe !== 'grupo' && !esJugador(nueva.mesaVe)) nueva.mesaVe = 'grupo';
         const vistasNuevas = calcularVistas(mapa, nueva);
         nueva.explorado = recordar(nueva.explorado, vistasNuevas);
+        nueva.marcas = marcasParaMesa(secretos.eventos, nueva.eventos);
         await guardarPartida(nueva);
         Object.assign(partida, nueva);
         vistas = vistasNuevas;
         // Agregar, editar o quitar fichas corta el historial: no se puede volver a antes de eso.
-        if (sePuedeDeshacer) deshacibles = [...deshacibles.slice(-99), { fichas, combate, puertas, explorado }];
+        if (sePuedeDeshacer) deshacibles = [...deshacibles.slice(-99), { fichas, combate, puertas, explorado, eventos }];
         else if (!sigueHistorial) deshacibles = [];
         actualizar();
     }
@@ -105,6 +110,7 @@ async function iniciar() {
     async function deshacer() {
         if (!deshacibles.length || arrastre) return;
         const antes = deshacibles.at(-1);
+        antes.marcas = marcasParaMesa(secretos.eventos, antes.eventos);
         await guardarPartida({ ...partida, ...antes });
         Object.assign(partida, antes);
         vistas = calcularVistas(mapa, partida);
@@ -114,34 +120,26 @@ async function iniciar() {
     }
 
     function actualizar() {
-        const { verComo, combate, puertas, luz } = partida;
+        const { verComo, puertas, luz } = partida;
+        escena = armarEscena(mapa, partida, vistas, verComo);
         tablero.puertas = puertas;
-        tablero.vision = esDM() ? null
-            : loQueMuestra(vistas, partida.explorado, verComo, partida.fichas.find(f => f.id === verComo)?.sordo);
+        tablero.vision = escena.vision;
         if (elegida && !partida.fichas.some(f => f.id === elegida && seVe(f))) elegida = null;
-
-        // A un jugador se le marca el alcance con lo que se ve en pantalla: ni la niebla ni un enemigo
-        // oculto se notan. El de un enemigo solo lo ve el DM, aunque siempre se respeta al moverlo.
-        const ficha = enTurno();
-        const conLoQueSeVe = !esDM() && ficha?.bando === 'jugador';
-        zona = ficha ? alcanceDeFicha(
-            mapa, conLoQueSeVe ? partida.fichas.filter(seVe) : partida.fichas, ficha, puntosQueQuedan(combate, ficha), puertas,
-            conLoQueSeVe ? (q, r) => estadoDe({ q, r }) !== NIEBLA : undefined,
-        ) : null;
         document.querySelector(`[name=luz][value=${luz}]`).checked = true;
         mostrarVerComo();
         mostrarTurno();
         mostrarLista();
+        mostrarPanelDM();
+        mostrarEvento();
         $('btn-deshacer').disabled = !deshacibles.length;
         tablero.dibujar();
     }
 
     function mostrarVerComo() {
-        const opcion = (valor, texto) => new Option(texto, valor, false, valor === partida.verComo);
-        $('ver-como').replaceChildren(
-            opcion('dm', 'DM (todo)'), opcion('grupo', 'El grupo'),
-            ...partida.fichas.filter(f => f.bando === 'jugador').map(f => opcion(f.id, f.nombre)),
-        );
+        const opciones = elegido => [['grupo', 'El grupo'], ...partida.fichas.filter(f => f.bando === 'jugador').map(f => [f.id, f.nombre])]
+            .map(([valor, texto]) => new Option(texto, valor, false, valor === elegido));
+        $('ver-como').replaceChildren(new Option('DM (todo)', 'dm', false, escena.esDM), ...opciones(partida.verComo));
+        $('mesa-ve').replaceChildren(...opciones(partida.mesaVe));
     }
 
     // Corre una acción de un botón y, si falla el guardado, avisa.
@@ -149,31 +147,59 @@ async function iniciar() {
         try { await accion(); } catch (e) { avisar('No se pudo completar', e.message); }
     });
 
+    // Aviso sobre el mapa. "accion" es opcional: { texto, alTocar } agrega un botón.
     let esperaNota = 0;
-    function mostrarNota(texto) {
-        $('nota').textContent = texto;
+    function mostrarNota(texto, accion) {
+        $('nota').replaceChildren(texto);
+        if (accion) {
+            const boton = document.createElement('button');
+            boton.type = 'button';
+            boton.textContent = accion.texto;
+            boton.addEventListener('click', () => { mostrarNota(''); accion.alTocar(); });
+            $('nota').append(boton);
+        }
         clearTimeout(esperaNota);
-        esperaNota = setTimeout(() => { $('nota').textContent = ''; }, 5000);
+        if (texto) esperaNota = setTimeout(() => $('nota').replaceChildren(), accion ? 15000 : 5000);
     }
 
     // ----- Mover -----
-    // Por qué una ficha no puede ir a un hexágono, o null si puede. Con combate, sin la tilde
-    // "Mover sin límite", solo se mueve la ficha en turno y hasta donde le alcance.
+    // Por qué una ficha no puede ir a un hexágono, o null si puede. Con combate, sin la tilde "Mover
+    // cualquier ficha", solo se mueve la ficha en turno y hasta donde le alcance.
+    // Devuelve { texto, forzable }: forzable es true si es por el turno o la distancia.
     function impedimento(ficha, hex) {
-        if (!dentro(hex)) return 'Eso queda fuera del mapa.';
-        if (![undefined, ficha].includes(fichaEn(hex))) return 'Ese hexágono está ocupado.';
-        if (!partida.combate || $('sin-limite').checked) return null;
-        if (ficha.id !== partida.combate.turno) return `No es el turno de ${ficha.nombre}. Para mover igual, activá "Mover sin límite".`;
-        if (!zona.destinos.has(clave(hex.q, hex.r))) return `${ficha.nombre} no llega hasta ahí.`;
+        if (!dentro(hex)) return { texto: 'Eso queda fuera del mapa.' };
+        if (![undefined, ficha].includes(fichaEn(hex))) return { texto: 'Ese hexágono está ocupado.' };
+        if (!partida.combate || partida.sinLimite) return null;
+        if (ficha.id !== partida.combate.turno) return { texto: `No es el turno de ${ficha.nombre}.`, forzable: true };
+        if (!escena.zona.destinos.has(clave(hex.q, hex.r))) return { texto: `${ficha.nombre} no llega hasta ahí.`, forzable: true };
         return null;
+    }
+
+    // libre: sin gastar movimiento, sea o no su turno.
+    async function moverFicha(ficha, destino, libre) {
+        const { combate } = partida;
+        const gasta = combate && ficha.id === combate.turno && !libre;
+        try {
+            await cambiar({
+                fichas: partida.fichas.map(f => f.id === ficha.id ? { ...f, hex: destino } : f),
+                combate: gasta ? gastarMovimiento(combate, ficha, escena.zona.costos.get(destino)) : combate,
+            }, { sePuedeDeshacer: true });
+            avisarSiHayEvento(ficha, destino);
+        } catch (e) { avisar('La ficha no se movió', e.message); }
     }
 
     tablero.resaltarSobre = false;
     tablero.cursor = 'grab';
-    const esPuerta = hex => mapa.objetos[clave(hex.q, hex.r)]?.tipo === 'puerta' && estadoDe(hex) === VISIBLE;
+    const esPuerta = hex => mapa.objetos[clave(hex.q, hex.r)]?.tipo === 'puerta' && escena.estadoDe(hex) === VISIBLE;
     const fichaVisibleEn = hex => [fichaEn(hex)].find(f => f && seVe(f));
-    tablero.alPasar = hex => { tablero.cursor = hex && (fichaVisibleEn(hex) || esPuerta(hex)) ? 'pointer' : 'grab'; };
+    tablero.alPasar = hex => {
+        tablero.cursor = poniendoEvento ? 'crosshair'
+            : hex && (fichaVisibleEn(hex) || esPuerta(hex) || eventoMarcadoEn(hex)) ? 'pointer' : 'grab';
+    };
     tablero.alTocar = async hex => {
+        if (poniendoEvento) return ponerEvento(hex);
+        const evento = eventoMarcadoEn(hex);
+        if (evento) abrirEvento(evento.id);
         if (!esPuerta(hex)) return;
         const k = clave(hex.q, hex.r);
         try {
@@ -181,6 +207,7 @@ async function iniciar() {
         } catch (e) { avisar('La puerta no cambió', e.message); }
     };
     tablero.alPresionar = (hex, punto) => {
+        if (poniendoEvento) return false;
         const ficha = fichaVisibleEn(hex);
         elegir(ficha?.id ?? null);
         if (!ficha) return false;       // sin ficha, arrastrar desplaza el mapa
@@ -192,37 +219,35 @@ async function iniciar() {
         Object.assign(arrastre, { hex, punto });
         tablero.dibujar();
     };
-    tablero.alSoltar = async () => {
+    tablero.alSoltar = () => {
         const { ficha, hex } = arrastre;
         const destino = clave(hex.q, hex.r);
         arrastre = null;
         tablero.dibujar();
-        if (destino === ficha.hex) return;
+        if (destino === ficha.hex) {        // solo la tocó
+            const evento = eventoMarcadoEn(hex);
+            if (evento) abrirEvento(evento.id);
+            return;
+        }
         const motivo = impedimento(ficha, hex);
-        if (motivo) return mostrarNota(motivo);
-        const { combate } = partida;
-        const gasta = combate && ficha.id === combate.turno && !$('sin-limite').checked;
-        try {
-            await cambiar({
-                fichas: partida.fichas.map(f => f.id === ficha.id ? { ...f, hex: destino } : f),
-                combate: gasta ? gastarMovimiento(combate, ficha, zona.costos.get(destino)) : combate,
-            }, { sePuedeDeshacer: true });
-            mostrarNota('');
-        } catch (e) { avisar('La ficha no se movió', e.message); }
+        if (!motivo) return moverFicha(ficha, destino, partida.sinLimite);
+        mostrarNota(motivo.texto, motivo.forzable && {
+            texto: 'Mover igual',
+            // Pudo cambiar algo desde que apareció el aviso.
+            alTocar: () => {
+                const actual = partida.fichas.find(f => f.id === ficha.id);
+                if (actual && !fichaEn(hex)) moverFicha(actual, destino, true);
+            },
+        });
     };
     tablero.alCancelar = () => { arrastre = null; tablero.dibujar(); };
 
     // ----- Dibujo -----
     tablero.alDibujar = ctx => {
         const { T } = tablero;
-        if (zona && (esDM() || enTurno().bando === 'jugador')) dibujarZona(ctx);
-        for (const ficha of partida.fichas.filter(seVe)) {
-            const { q, r } = hexDe(ficha);
-            const { x, y } = tablero.centroDe(q, r);
-            ctx.globalAlpha = arrastre?.ficha.id === ficha.id ? 0.35 : 1;
-            dibujarFicha(ctx, ficha, x, y);
-            ctx.globalAlpha = 1;
-        }
+        dibujarEscena(ctx, tablero, escena, {
+            fichas: partida.fichas, marcas: marcasQueSeVen(), elegida, arrastrada: arrastre?.ficha.id,
+        });
         if (!arrastre) return;
         const { ficha, hex, punto, dx, dy } = arrastre;
         if (dentro(hex)) tablero.marcarHex(hex, impedimento(ficha, hex) ? '#d23b2c' : '#ffffff');
@@ -234,60 +259,246 @@ async function iniciar() {
         ctx.arc(punto.x + dx, punto.y + dy, T * 0.7, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
-        dibujarFicha(ctx, ficha, punto.x + dx, punto.y + dy);
-        const costo = zona?.costos.get(clave(hex.q, hex.r));
-        if (costo && ficha.id === partida.combate.turno && !$('sin-limite').checked && !impedimento(ficha, hex)) {
-            etiqueta(ctx, `${enPies(costo)} pies`, punto.x + dx, punto.y + dy - Math.max(T, 22) - 18, 17);
+        dibujarFicha(ctx, tablero, ficha, punto.x + dx, punto.y + dy, true);
+        const costo = escena.zona?.costos.get(clave(hex.q, hex.r));
+        if (costo && ficha.id === partida.combate.turno && !partida.sinLimite && !impedimento(ficha, hex)) {
+            dibujarEtiqueta(ctx, `${enPies(costo)} pies`, punto.x + dx, punto.y + dy - Math.max(T, 22) - 18, 17);
         }
     };
 
-    function dibujarZona(ctx) {
-        const { T } = tablero;
-        const centroDe = (q, r) => tablero.centroDe(q, r);
-        ctx.beginPath();
-        for (const k of zona.destinos) {
-            const { q, r } = deClave(k);
-            const { x, y } = centroDe(q, r);
-            trazarHex(ctx, x, y, T);
-        }
-        ctx.fillStyle = 'rgba(255, 205, 80, 0.38)';
-        ctx.fill();
-        ctx.beginPath();
-        trazarContorno(ctx, new Set(zona.costos.keys()), centroDe, T);
-        ctx.strokeStyle = tablero.colores.resalte;
-        ctx.lineWidth = Math.max(2.5, T * 0.11);
-        ctx.lineCap = 'round';
-        ctx.stroke();
+    // ----- Eventos -----
+    let eventoAbierto = null;       // id del evento del panel
+    let paginaAbierta = null;       // id de la página que se está viendo en el panel
+    let poniendoEvento = false;     // esperando que se toque el hexágono de un evento nuevo
+
+    const eventoDe = id => secretos.eventos.find(e => e.id === id);
+    const eventoEn = k => secretos.eventos.find(e => e.hex === k);
+    const estadoEvento = id => partida.eventos[id] ?? { revelado: false, hecho: false };
+    const loVenJugadores = evento => evento.seVe || estadoEvento(evento.id).revelado;
+
+    // Con "Resaltar" se ven todas las marcas. Sin eso, solo las que verían los jugadores.
+    function marcasQueSeVen() {
+        if (!partida.resaltar) return partida.marcas.filter(m => escena.seRecuerda(deClave(m.hex)));
+        return secretos.eventos.map(e => ({ hex: e.hex, clase: e.clase, hecho: estadoEvento(e.id).hecho, soloDM: !loVenJugadores(e) }));
     }
 
-    function etiqueta(ctx, texto, x, arriba, letra) {
-        ctx.font = `700 ${letra}px 'Alegreya Sans', sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'alphabetic';
-        const ancho = ctx.measureText(texto).width + letra * 0.8;
-        ctx.beginPath();
-        ctx.roundRect(x - ancho / 2, arriba, ancho, letra * 1.3, 4);
-        ctx.fillStyle = '#132a33';
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(texto, x, arriba + letra * 0.96);
+    function eventoMarcadoEn({ q, r }) {
+        const evento = eventoEn(clave(q, r));
+        return evento && (partida.resaltar || (loVenJugadores(evento) && escena.seRecuerda({ q, r }))) ? evento : null;
     }
 
-    function dibujarFicha(ctx, ficha, x, y) {
-        const { T } = tablero;
-        const R = T * 0.74;
-        if (ficha.id === elegida) {
-            ctx.beginPath();
-            ctx.arc(x, y, R + Math.max(2.5, T * 0.09), 0, Math.PI * 2);
-            ctx.fillStyle = tablero.colores.resalte;
-            ctx.fill();
-        }
-        dibujarDisco(ctx, x, y, R, ficha, imagenDe(ficha.imagen));
-        if (T < 16) return;     // de muy lejos, el nombre no se lee
-        const letra = Math.min(17, Math.max(12, T * 0.4));
-        const texto = ficha.nombre.length > 18 ? ficha.nombre.slice(0, 17) + '…' : ficha.nombre;
-        etiqueta(ctx, texto, x, y + R - letra * 0.35, letra);
+    // Al terminar el movimiento de un jugador sobre un evento. Viendo como el grupo, o sin resaltar,
+    // no dice cuál es, por si esta es la pantalla compartida.
+    function avisarSiHayEvento(ficha, k) {
+        const evento = eventoEn(k);
+        if (!evento || ficha.bando !== 'jugador' || estadoEvento(evento.id).hecho) return mostrarNota('');
+        const conNombre = escena.esDM || partida.resaltar;
+        mostrarNota(`${ficha.nombre} llegó a ${conNombre ? `"${evento.nombre}"` : 'un evento'}.`, { texto: 'Abrir', alTocar: () => abrirEvento(evento.id) });
     }
+
+    function abrirEvento(id) {
+        eventoAbierto = id;
+        // Si ya se está mostrando en la mesa, sigue en la misma página.
+        paginaAbierta = partida.enMesa?.evento === id ? partida.enMesa.pagina : eventoDe(id).paginas[0].id;
+        mostrarPanel('panel-evento');
+        mostrarEvento();
+    }
+
+    function cerrarEvento() {
+        eventoAbierto = null;
+        if (panelAbierto() === 'panel-evento') mostrarPanel('panel-dm');
+    }
+
+    const paraMesa = (evento, pagina) => ({
+        evento: evento.id, pagina: pagina.id, titulo: pagina.titulo, texto: pagina.texto, imagen: pagina.imagen,
+        opciones: pagina.opciones.map(({ texto }) => ({ texto })),
+    });
+
+    async function irAPagina(id) {
+        const evento = eventoDe(eventoAbierto);
+        const enMesa = partida.enMesa?.evento === evento.id;
+        paginaAbierta = id ?? evento.paginas[0].id;
+        if (enMesa) await cambiar({ enMesa: id ? paraMesa(evento, evento.paginas.find(p => p.id === id)) : null }, { sigueHistorial: true });
+        else mostrarEvento();
+    }
+    const elegirOpcion = async i => {
+        const pagina = eventoDe(eventoAbierto).paginas.find(p => p.id === paginaAbierta);
+        const { irA } = pagina.opciones[i];
+        try { await irAPagina(irA); } catch (e) { avisar('No se pudo completar', e.message); }
+        return irA;
+    };
+
+    function mostrarEvento() {
+        const evento = eventoAbierto && eventoDe(eventoAbierto);
+        if (!evento) return eventoAbierto ? cerrarEvento() : undefined;
+        const i = Math.max(0, evento.paginas.findIndex(p => p.id === paginaAbierta));
+        const pagina = evento.paginas[i];
+        paginaAbierta = pagina.id;
+        const enMesa = partida.enMesa?.evento === evento.id;
+        $('ev-nombre').textContent = evento.nombre;
+        $('ev-clase').textContent = CLASES[evento.clase].nombre;
+        $('ev-clase').style.setProperty('--color-clase', CLASES[evento.clase].color);
+        $('ev-nota').hidden = !evento.notaDM;
+        $('ev-nota-texto').textContent = evento.notaDM;
+        const vacia = paginaVacia(pagina);
+        $('ev-cual').textContent = evento.paginas.length > 1 ? `Página ${i + 1} de ${evento.paginas.length}` : 'Lo que ven los jugadores';
+        $('ev-primera').hidden = i === 0;
+        $('ev-pagina').replaceChildren(vacia ? 'Este evento no tiene nada para mostrar. Podés agregarlo con Editar.' : crearPagina(pagina, elegirOpcion));
+        $('ev-mostrar').disabled = vacia;
+        $('ev-mostrar').textContent = enMesa ? 'Dejar de mostrar en la mesa' : 'Mostrar en la mesa';
+        $('ev-mostrar').classList.toggle('btn-principal', !enMesa);
+        $('ev-grande').disabled = vacia;
+        $('ev-fila-revelado').hidden = evento.seVe;
+        $('ev-revelado').checked = estadoEvento(evento.id).revelado;
+        $('ev-hecho').checked = estadoEvento(evento.id).hecho;
+    }
+
+    const marcarEvento = cambio => cambiar(
+        { eventos: { ...partida.eventos, [eventoAbierto]: { ...estadoEvento(eventoAbierto), ...cambio } } },
+        { sePuedeDeshacer: true },
+    );
+
+    async function mostrarEnMesa() {
+        const evento = eventoDe(eventoAbierto);
+        if (partida.enMesa?.evento === evento.id) return cambiar({ enMesa: null }, { sigueHistorial: true });
+        await cambiar({ enMesa: paraMesa(evento, evento.paginas.find(p => p.id === paginaAbierta)) }, { sigueHistorial: true });
+        if (!mesaAbierta) mostrarNota('La ventana de mesa está cerrada.', { texto: 'Abrirla', alTocar: abrirMesa });
+    }
+
+    // Para jugar con una sola ventana: la página a pantalla llena, sin la nota del DM.
+    function verEnGrande() {
+        const caja = document.createElement('div');
+        const poner = () => caja.replaceChildren(crearPagina(eventoDe(eventoAbierto).paginas.find(p => p.id === paginaAbierta), async i => {
+            if (await elegirOpcion(i)) poner();
+            else caja.closest('dialog').close();
+        }));
+        poner();
+        abrirModal({ contenido: caja, aceptar: 'Cerrar', cancelar: null, ancho: true });
+    }
+
+    // Guarda los eventos y actualiza lo que ya se ve: marcas y, si se está mostrando, la página.
+    async function cambiarEventos(cambio) {
+        secretos = await cambiarSecretos(mapa.id, ({ eventos }) => ({ eventos: cambio(eventos) }));
+        await ponerAlDia();
+    }
+
+    async function ponerAlDia() {
+        const { enMesa } = partida;
+        const evento = enMesa && eventoDe(enMesa.evento);
+        const pagina = evento?.paginas.find(p => p.id === enMesa.pagina);
+        const eventos = Object.fromEntries(Object.entries(partida.eventos).filter(([id]) => eventoDe(id)));
+        await cambiar({ eventos, enMesa: pagina ? paraMesa(evento, pagina) : null }, { sigueHistorial: true });
+    }
+
+    function empezarEvento() {
+        poniendoEvento = true;
+        tablero.cursor = 'crosshair';
+        mostrarNota('Tocá el hexágono donde va el evento.', { texto: 'Cancelar', alTocar: dejarDePoner });
+        clearTimeout(esperaNota);
+    }
+
+    function dejarDePoner() {
+        poniendoEvento = false;
+        tablero.cursor = 'grab';
+        mostrarNota('');
+    }
+
+    function ponerEvento(hex) {
+        if (!dentro(hex)) return;
+        dejarDePoner();
+        const k = clave(hex.q, hex.r);
+        if (eventoEn(k)) return mostrarNota('Ahí ya hay un evento.', { texto: 'Abrir', alTocar: () => abrirEvento(eventoEn(k).id) });
+        editarEvento(nuevoEvento(k), {
+            titulo: 'Nuevo evento', aceptar: 'Crear',
+            alGuardar: async nuevo => {
+                await cambiarEventos(eventos => [...eventos, nuevo]);
+                if (!partida.resaltar) await cambiar({ resaltar: true }, { sigueHistorial: true });
+                abrirEvento(nuevo.id);
+            },
+        });
+    }
+
+    // ----- Panel del DM y ventana de mesa -----
+    let mesaAbierta = false;
+
+    function mostrarPanelDM() {
+        $('btn-mesa').textContent = mesaAbierta ? 'Ir a la ventana de mesa' : 'Abrir ventana de mesa';
+        $('mesa-sigue').checked = partida.mesaSigue;
+        $('resaltar').checked = partida.resaltar;
+        $('mostrando').hidden = !partida.enMesa;
+        $('mostrando-que').textContent = partida.enMesa ? `Mostrando: ${eventoDe(partida.enMesa.evento)?.nombre ?? ''}` : '';
+        $('sin-eventos').hidden = secretos.eventos.length > 0;
+        $('eventos').replaceChildren(...secretos.eventos.map(evento => {
+            const boton = document.createElement('button');
+            boton.type = 'button';
+            boton.className = 'evento-fila';
+            boton.style.setProperty('--color-clase', CLASES[evento.clase].color);
+            const nombre = document.createElement('span');
+            nombre.textContent = evento.nombre;
+            const detalle = document.createElement('span');
+            detalle.className = 'ficha-detalle';
+            detalle.textContent = [CLASES[evento.clase].nombre, ...(estadoEvento(evento.id).hecho ? ['ya pasó'] : [])].join(', ');
+            boton.append(nombre, detalle);
+            boton.addEventListener('click', () => { abrirEvento(evento.id); centrar(evento); });
+            const fila = document.createElement('li');
+            fila.append(boton);
+            return fila;
+        }));
+    }
+
+    function abrirMesa() {
+        // El nombre hace que, si ya está abierta, se use la misma.
+        const ventana = window.open(`mesa.html?id=${encodeURIComponent(mapa.id)}`, 'tablero_mesa', 'popup,width=1280,height=760');
+        if (ventana) ventana.focus();
+        else avisar('El navegador bloqueó la ventana', 'Permití las ventanas emergentes para esta página y probá de nuevo.');
+    }
+
+    // Se manda como mucho una vez por cuadro.
+    let pedidoCamara = 0;
+    tablero.alMover = () => {
+        if (!partida.mesaSigue) return;
+        pedidoCamara ||= requestAnimationFrame(() => { pedidoCamara = 0; emitir(mapa.id, 'camara', tablero.camara); });
+    };
+
+    escuchar(mapa.id, async ({ tipo }) => {
+        if (tipo === 'mesa-abierta' || tipo === 'mesa-cerrada') {
+            mesaAbierta = tipo === 'mesa-abierta';
+            mostrarPanelDM();
+            if (mesaAbierta) tablero.alMover();
+        }
+        // Cambios hechos en el editor, con esta pantalla abierta.
+        try {
+            if (tipo === 'secretos') {
+                secretos = await cargarSecretos(mapa.id);
+                if (document.activeElement !== $('notas')) $('notas').value = secretos.notas;
+                await ponerAlDia();
+            }
+            if (tipo === 'mapa') {
+                Object.assign(mapa, await cargarMapa(mapa.id) ?? {});
+                vistas = calcularVistas(mapa, partida);
+                actualizar();
+            }
+        } catch (e) { avisar('No se pudo actualizar la partida', e.message); }
+    });
+
+    // Notas generales del mapa: se guardan solas.
+    let esperaNotas = 0;
+    async function guardarNotas() {
+        if (!esperaNotas) return;
+        clearTimeout(esperaNotas);
+        esperaNotas = 0;
+        try {
+            secretos = await cambiarSecretos(mapa.id, () => ({ notas: $('notas').value }));
+            $('notas-estado').textContent = 'Guardado';
+        } catch (e) { $('notas-estado').textContent = `${e.message}`; }
+    }
+    $('notas').value = secretos.notas;
+    $('notas').addEventListener('input', () => {
+        $('notas-estado').textContent = 'Guardando…';
+        clearTimeout(esperaNotas);
+        esperaNotas = setTimeout(guardarNotas, 500);
+    });
+    addEventListener('pagehide', guardarNotas);
 
     // ----- Turnos -----
     function mostrarTurno() {
@@ -298,7 +509,8 @@ async function iniciar() {
         $('btn-combate').textContent = combate ? 'Iniciativas' : 'Iniciar combate';
         $('btn-combate').disabled = !partida.fichas.length;
         $('btn-agregar').classList.toggle('btn-principal', !partida.fichas.length);
-        if (!combate) { $('sin-limite').checked = false; return; }
+        $('sin-limite').checked = partida.sinLimite;
+        if (!combate) return;
         const total = puntosDelTurno(combate, ficha), quedan = puntosQueQuedan(combate, ficha);
         $('ronda').textContent = `Ronda ${combate.ronda}`;
         // De un enemigo que no se ve, no se muestra ni quién es ni cuánto se mueve.
@@ -594,13 +806,41 @@ async function iniciar() {
     const alElegir = async cambios => {
         try { await cambiar(cambios, { sigueHistorial: true }); } catch (e) { actualizar(); avisar('No se pudo completar', e.message); }
     };
-    $('ver-como').addEventListener('change', () => { $('sin-limite').checked = false; alElegir({ verComo: $('ver-como').value }); });
+    $('ver-como').addEventListener('change', () => alElegir({ verComo: $('ver-como').value }));
+    $('mesa-ve').addEventListener('change', () => alElegir({ mesaVe: $('mesa-ve').value }));
+    $('sin-limite').addEventListener('change', () => alElegir({ sinLimite: $('sin-limite').checked }));
+    $('resaltar').addEventListener('change', () => alElegir({ resaltar: $('resaltar').checked }));
+    $('mesa-sigue').addEventListener('change', async () => {
+        await alElegir({ mesaSigue: $('mesa-sigue').checked });
+        tablero.alMover();
+    });
+    $('btn-mesa').addEventListener('click', abrirMesa);
+    $('btn-nuevo-evento').addEventListener('click', empezarEvento);
+    addEventListener('keydown', evento => { if (evento.key === 'Escape' && poniendoEvento) dejarDePoner(); });
+    alTocar('btn-dejar-de-mostrar', () => cambiar({ enMesa: null }, { sigueHistorial: true }));
+    alTocar('ev-mostrar', mostrarEnMesa);
+    alTocar('ev-primera', () => irAPagina(eventoDe(eventoAbierto).paginas[0].id));
+    $('ev-grande').addEventListener('click', verEnGrande);
+    $('ev-volver').addEventListener('click', () => mostrarPanel('panel-dm'));
+    for (const campo of ['revelado', 'hecho']) {
+        $('ev-' + campo).addEventListener('change', async () => {
+            try { await marcarEvento({ [campo]: $('ev-' + campo).checked }); } catch (e) { actualizar(); avisar('No se pudo completar', e.message); }
+        });
+    }
+    $('ev-editar').addEventListener('click', () => editarEvento(eventoDe(eventoAbierto), {
+        titulo: 'Editar evento', aceptar: 'Guardar',
+        alGuardar: cambiado => cambiarEventos(eventos => eventos.map(e => e.id === cambiado.id ? cambiado : e)),
+    }));
+    $('ev-borrar').addEventListener('click', () => {
+        const evento = eventoDe(eventoAbierto);
+        borrarEvento(evento, () => cambiarEventos(eventos => eventos.filter(e => e.id !== evento.id)));
+    });
     for (const radio of document.querySelectorAll('[name=luz]')) {
         radio.addEventListener('change', () => alElegir({ luz: radio.value }));
     }
     addEventListener('keydown', evento => {
         if (!(evento.ctrlKey || evento.metaKey) || evento.shiftKey || evento.key.toLowerCase() !== 'z') return;
-        if (document.querySelector('dialog[open]')) return;
+        if (document.querySelector('dialog[open]') || evento.target.matches('textarea, input[type=text]')) return;
         evento.preventDefault();
         $('btn-deshacer').click();
     });
@@ -611,9 +851,13 @@ async function iniciar() {
 
     vistas = calcularVistas(mapa, partida);
     partida.explorado = recordar(partida.explorado, vistas);     // el mapa pudo cambiar en el editor
+    partida.marcas = marcasParaMesa(secretos.eventos, partida.eventos);
     if (partida.combate) elegida = partida.combate.turno;
     actualizar();
     iniciarDados(mapa.id);
+    // La mesa lee la partida guardada: tiene que estar al día desde el principio.
+    ponerAlDia().catch(() => { /* se vuelve a intentar con el próximo cambio */ });
+    emitir(mapa.id, 'hay-mesa');
     tablero.encuadrar();
     cargarImagenes().then(() => tablero.dibujar());
 }

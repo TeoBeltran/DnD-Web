@@ -13,6 +13,13 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         const boton = document.getElementById('btn-tema');
+        // Si se cambia en otra ventana (por ejemplo, la de mesa), esta la sigue.
+        addEventListener('storage', evento => {
+            if (evento.key !== 'tema') return;
+            aplicar(evento.newValue === 'oscuro');
+            if (boton) actualizarBoton();
+        });
+        if (!boton) return;     // la ventana de mesa no tiene botón
         function actualizarBoton() {
             boton.title = esOscuro() ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro';
             boton.setAttribute('aria-label', boton.title);

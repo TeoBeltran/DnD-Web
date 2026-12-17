@@ -1,13 +1,16 @@
 // Pantalla "Editor de mapas". Guarda solo, después de cada cambio.
-import { cargarMapa, guardarMapa, listarMapas } from './almacenamiento.js';
+import { cambiarSecretos, cargarMapa, cargarSecretos, escuchar, guardarMapa, listarMapas } from './almacenamiento.js';
 import { VARIANTES } from './modelo-mapa.js';
 import { TERRENOS } from './terrenos.js';
 import { cargarImagenes, muestra, sprite, tieneImagen } from './sprites.js';
 import { OBJETOS, spriteObjeto } from './objetos.js';
 import { Tablero } from './tablero.js';
 import { Pintura } from './pintura.js';
-import { linea, rectangulo } from './hex.js';
+import { clave, deClave, dentroDelMapa, linea, rectangulo } from './hex.js';
+import { CLASES, dibujarFondoDeMarca, dibujarMarca, nuevoEvento } from './eventos.js';
+import { borrarEvento, editarEvento } from './form-evento.js';
 import { avisar } from './modal.js';
+import { descargarCompleto } from './paquete.js';
 
 const $ = id => document.getElementById(id);
 
@@ -17,14 +20,14 @@ const mapa = id ? await cargarMapa(id) : (await listarMapas())[0] ?? null;
 
 if (mapa) {
     if (!id) history.replaceState(null, '', `?id=${encodeURIComponent(mapa.id)}`);
-    iniciar();
+    iniciar(await cargarSecretos(mapa.id));
 } else {
     $('mensaje').textContent = id
         ? 'Ese mapa no existe. Puede que lo hayas borrado.'
         : 'Todavía no hay mapas. Creá el primero en Mis mapas.';
 }
 
-function iniciar() {
+function iniciar(secretos) {
     $('aviso').hidden = true;
     $('editor').hidden = false;
     $('herramientas-mapa').hidden = false;
@@ -35,7 +38,7 @@ function iniciar() {
 
     const tablero = new Tablero($('tablero'), mapa);
     const pintura = new Pintura(mapa);
-    let capa = 'hexes';             // qué se pinta o se borra: 'hexes' (terreno) u 'objetos'
+    let capa = 'hexes';             // qué se edita: 'hexes' (terreno), 'objetos' o 'eventos'
     let objeto = { tipo: 'caja', ...valoresDe('caja') };
     let herramienta = 'pincel';
     let tipo = Object.keys(TERRENOS)[0];
@@ -85,6 +88,7 @@ function iniciar() {
     const relleno = () => herramienta === 'borrar' ? null : capa === 'hexes' ? { tipo, variante } : objeto;
 
     tablero.alPresionar = hex => {
+        if (capa === 'eventos') return agarrarEvento(hex);
         pintura.empezar(capa);
         if (herramienta === 'rellenar') pintura.rellenar(hex.q, hex.r, relleno());
         else pintura.aplicar(hex.q, hex.r, relleno());
@@ -94,6 +98,7 @@ function iniciar() {
         return true;
     };
     tablero.alArrastrar = hex => {
+        if (capa === 'eventos') return arrastrarEvento(hex);
         if (herramienta === 'rellenar' || (hex.q === ultimo.q && hex.r === ultimo.r)) return;
         const figura = FIGURAS[herramienta];
         if (figura) pintura.reiniciar();
@@ -103,10 +108,12 @@ function iniciar() {
         tablero.dibujar();
     };
     tablero.alSoltar = () => {
+        if (capa === 'eventos') return soltarEvento();
         if (pintura.terminar()) huboCambios();
         actualizarHistorial();
     };
     tablero.alCancelar = () => {
+        if (capa === 'eventos') { agarrado = null; return tablero.dibujar(); }
         pintura.cancelar();
         tablero.dibujar();
         actualizarHistorial();
@@ -119,6 +126,96 @@ function iniciar() {
     function deshacer() { if (pintura.puedeDeshacer) { pintura.deshacer(); huboCambios(); } }
     function rehacer() { if (pintura.puedeRehacer) { pintura.rehacer(); huboCambios(); } }
 
+    // ----- Eventos -----
+    let agarrado = null;        // { evento, hex }: marca que se está arrastrando
+
+    const eventoEn = ({ q, r }) => secretos.eventos.find(e => e.hex === clave(q, r));
+
+    async function cambiarEventos(cambio) {
+        secretos = await cambiarSecretos(mapa.id, ({ eventos }) => ({ eventos: cambio(eventos) }));
+        mostrarEventos();
+        tablero.dibujar();
+    }
+
+    function agarrarEvento(hex) {
+        const evento = eventoEn(hex);
+        agarrado = evento ? { evento, hex } : null;
+        return Boolean(evento);     // sin marca, arrastrar desplaza el mapa
+    }
+
+    function arrastrarEvento(hex) {
+        agarrado.hex = hex;
+        tablero.dibujar();
+    }
+
+    async function soltarEvento() {
+        const { evento, hex } = agarrado;
+        agarrado = null;
+        tablero.dibujar();
+        const k = clave(hex.q, hex.r);
+        if (k === evento.hex) return abrirEvento(evento);
+        if (!dentroDelMapa(hex.q, hex.r, mapa.columnas, mapa.filas) || eventoEn(hex)) return;
+        try {
+            await cambiarEventos(eventos => eventos.map(e => e.id === evento.id ? { ...e, hex: k } : e));
+        } catch (e) { avisar('El evento no se movió', e.message); }
+    }
+
+    tablero.alTocar = hex => {
+        if (capa !== 'eventos' || !dentroDelMapa(hex.q, hex.r, mapa.columnas, mapa.filas)) return;
+        editarEvento(nuevoEvento(clave(hex.q, hex.r)), {
+            titulo: 'Nuevo evento', aceptar: 'Crear', alGuardar: nuevo => cambiarEventos(eventos => [...eventos, nuevo]),
+        });
+    };
+
+    const abrirEvento = evento => editarEvento(evento, {
+        titulo: 'Editar evento', aceptar: 'Guardar',
+        alGuardar: cambiado => cambiarEventos(eventos => eventos.map(e => e.id === cambiado.id ? cambiado : e)),
+    });
+
+    tablero.alDibujar = ctx => {
+        if (capa !== 'eventos') return;
+        for (const evento of secretos.eventos) {
+            const { q, r } = agarrado?.evento.id === evento.id ? agarrado.hex : deClave(evento.hex);
+            const { x, y } = tablero.centroDe(q, r);
+            const marca = { clase: evento.clase, hecho: false, soloDM: !evento.seVe };
+            dibujarFondoDeMarca(ctx, x, y, tablero.T, marca);
+            dibujarMarca(ctx, x, y, tablero.T, marca, false);
+        }
+    };
+
+    function mostrarEventos() {
+        $('eventos').replaceChildren(...secretos.eventos.map(evento => {
+            const abrir = document.createElement('button');
+            abrir.type = 'button';
+            abrir.className = 'evento-fila';
+            abrir.style.setProperty('--color-clase', CLASES[evento.clase].color);
+            const nombre = document.createElement('span');
+            nombre.textContent = evento.nombre;
+            const detalle = document.createElement('span');
+            detalle.className = 'ficha-detalle';
+            detalle.textContent = CLASES[evento.clase].nombre;
+            abrir.append(nombre, detalle);
+            abrir.addEventListener('click', () => abrirEvento(evento));
+            const borrar = document.createElement('button');
+            borrar.type = 'button';
+            borrar.className = 'btn-texto btn-borrar';
+            borrar.textContent = 'Borrar';
+            borrar.setAttribute('aria-label', `Borrar ${evento.nombre}`);
+            borrar.addEventListener('click', () => borrarEvento(evento, () => cambiarEventos(eventos => eventos.filter(e => e.id !== evento.id))));
+            const fila = document.createElement('li');
+            fila.append(abrir, borrar);
+            return fila;
+        }));
+    }
+
+    // Eventos cambiados desde "Jugar", con el editor abierto.
+    escuchar(mapa.id, async ({ tipo }) => {
+        if (tipo !== 'secretos') return;
+        secretos = await cargarSecretos(mapa.id);
+        mostrarEventos();
+        tablero.dibujar();
+    });
+
     // ----- Panel -----
     const marcar = (botones, elegido) => {
         for (const boton of botones) boton.setAttribute('aria-pressed', String(boton === elegido));
@@ -129,8 +226,10 @@ function iniciar() {
         if (pintura.enTrazo) return;
         herramienta = nombre;
         marcar(botonesHerramienta, botonesHerramienta.find(b => b.dataset.herramienta === nombre));
-        tablero.modoMover = espacio || herramienta === 'mover';
+        actualizarModo();
     }
+    // En Eventos, arrastrar desplaza el mapa sin elegir ninguna herramienta.
+    function actualizarModo() { tablero.modoMover = capa !== 'eventos' && (espacio || herramienta === 'mover'); }
 
     // Elegir un terreno o un dibujo estando en Borrar o Mover pasa al pincel.
     function listoParaPintar() {
@@ -217,6 +316,11 @@ function iniciar() {
             capa = radio.value;
             $('panel-terreno').hidden = capa !== 'hexes';
             $('panel-objetos').hidden = capa !== 'objetos';
+            $('panel-eventos').hidden = capa !== 'eventos';
+            $('panel-herramientas').hidden = capa === 'eventos';
+            tablero.cursor = capa === 'eventos' ? 'pointer' : 'crosshair';
+            actualizarModo();
+            tablero.dibujar();
         });
     }
 
@@ -225,6 +329,11 @@ function iniciar() {
     }
     $('btn-deshacer').addEventListener('click', deshacer);
     $('btn-rehacer').addEventListener('click', rehacer);
+    $('btn-exportar').addEventListener('click', async () => {
+        await guardar();        // por si hay cambios de hace un instante
+        if (pendiente) return;  // no se pudo guardar, y guardar() ya avisó
+        try { await descargarCompleto(mapa.id); } catch (e) { avisar('El mapa no se exportó', e.message); }
+    });
     $('btn-acercar').addEventListener('click', () => tablero.zoom(1.3));
     $('btn-alejar').addEventListener('click', () => tablero.zoom(1 / 1.3));
     $('btn-encuadrar').addEventListener('click', () => tablero.encuadrar());
@@ -242,15 +351,15 @@ function iniciar() {
             }
         } else if (tecla === ' ' && $('tablero').matches(':hover')) {
             evento.preventDefault();
-            if (!espacio && !pintura.enTrazo) { espacio = true; tablero.modoMover = true; }
-        } else if (ATAJOS[tecla] && !evento.altKey) {
+            if (!espacio && !pintura.enTrazo) { espacio = true; actualizarModo(); }
+        } else if (ATAJOS[tecla] && !evento.altKey && capa !== 'eventos') {
             elegirHerramienta(ATAJOS[tecla]);
         }
     });
     const soltarEspacio = () => {
         if (!espacio) return;
         espacio = false;
-        tablero.modoMover = herramienta === 'mover';
+        actualizarModo();
     };
     addEventListener('keyup', evento => { if (evento.key === ' ') soltarEspacio(); });
     addEventListener('blur', soltarEspacio);
@@ -260,6 +369,7 @@ function iniciar() {
     mostrarDibujos();
     mostrarObjetos();
     mostrarPropiedades();
+    mostrarEventos();
     tablero.encuadrar();
     cargarImagenes().then(() => { mostrarTerrenos(); mostrarDibujos(); tablero.dibujar(); });
 }

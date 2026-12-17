@@ -1,6 +1,7 @@
 // Pantalla "Mis mapas".
 import { listarMapas, cargarMapa, guardarMapa, borrarMapa } from './almacenamiento.js';
-import { crearMapa, duplicarMapa, mapaATexto, textoAMapa, MAX_LADO, MAX_NOMBRE } from './modelo-mapa.js';
+import { crearMapa, MAX_LADO, MAX_NOMBRE } from './modelo-mapa.js';
+import { descargarCompleto, duplicarCompleto, importarCompleto } from './paquete.js';
 import { abrirModal, avisar } from './modal.js';
 import { dibujarVistaPrevia } from './vista-previa.js';
 
@@ -80,34 +81,23 @@ async function crear() {
     });
 }
 
-async function duplicar(id) {
-    await guardarMapa(duplicarMapa(await leerMapa(id)));
-}
+const duplicar = duplicarCompleto;
 
 async function borrar(id) {
     const mapa = await leerMapa(id);
     await abrirModal({
         titulo: 'Borrar mapa',
-        texto: `Se va a borrar "${mapa.nombre}", con las fichas que tenga puestas. No se puede deshacer.`,
+        texto: `Se va a borrar "${mapa.nombre}", con sus fichas, eventos y notas. No se puede deshacer.`,
         aceptar: 'Borrar',
         peligro: true,
         alAceptar: () => borrarMapa(id),
     });
 }
 
-async function exportar(id) {
-    const mapa = await leerMapa(id);
-    const url = URL.createObjectURL(new Blob([mapaATexto(mapa)], { type: 'application/json' }));
-    const enlace = document.createElement('a');
-    enlace.href = url;
-    // Se sacan los caracteres que Windows no permite en nombres de archivo.
-    enlace.download = `mapa - ${mapa.nombre.replace(/[\\/:*?"<>|\x00-\x1f]/g, '_')}.json`;
-    enlace.click();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
-}
+const exportar = descargarCompleto;
 
 async function importar(archivo) {
-    await guardarMapa(textoAMapa(await archivo.text()));
+    await importarCompleto(await archivo.text());
 }
 
 document.getElementById('btn-crear').addEventListener('click', () => ejecutar(crear));
