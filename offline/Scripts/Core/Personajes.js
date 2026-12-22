@@ -185,10 +185,11 @@ window.addEventListener('online', () => {
 
 // ---------- Carga ----------
 
-// Devuelve { datos, origen } con origen 'supabase' | 'copia' | 'archivo'. "datos" ya viene normalizado.
+// Devuelve { datos, origen, actualizado } con origen 'supabase' | 'copia' | 'archivo'. "datos" ya viene normalizado.
 export async function cargarPersonaje(id) {
     let datos = null;
     let origen = null;
+    let actualizado = null;
 
     await enviarPendientes(id).catch(() => {});
     try {
@@ -196,6 +197,7 @@ export async function cargarPersonaje(id) {
         if (fila && fila.datos) {
             datos = fila.datos;
             origen = 'supabase';
+            actualizado = fila.actualizado;
             localStorage.setItem(CLAVE_CACHE(id), JSON.stringify({ datos, actualizado: fila.actualizado, bajado: new Date().toISOString() }));
         }
     } catch (e) {
@@ -218,5 +220,5 @@ export async function cargarPersonaje(id) {
 
     datos = JSON.parse(JSON.stringify(datos));
     aplicarPendientes(datos, leerPendientes(id));
-    return { datos: normalizarPersonaje(datos), origen };
+    return { datos: normalizarPersonaje(datos), origen, actualizado };
 }

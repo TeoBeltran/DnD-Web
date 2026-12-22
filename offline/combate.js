@@ -7,6 +7,7 @@
 
 import { ICONOS_PERSONAJE, rutaJsonPersonaje } from "./Scripts/Datos/Constantes.js";
 import { cargarPersonaje } from "./Scripts/Core/Personajes.js";
+import { sincronizarEstado, vigilar } from "./Scripts/Core/Estado.js";
 import {
     calcularProficiencia,
     formatMod,
@@ -696,12 +697,31 @@ function aplicarBonoCATemp(p, delta) {
 
 // ================== Carga de datos de personajes JSON en el combate ==================
 
+// Fecha de la ficha (Supabase) que se cargó de cada personaje, y el vigilante que revisa si otro
+// dispositivo o el DM cambiaron la vida, las ranuras, etc. de los que están en el combate.
+const fechasFichas = {};
+let vigilante = null;
+
+function vigilarParticipantes() {
+    const ids = [...new Set(participantes.filter(p => p.origen === 'json').map(p => p.personajeId))].sort();
+    if (vigilante && vigilante.ids.join() === ids.join()) return;
+    if (vigilante) vigilante.parar();
+    vigilante = vigilar(ids, 'offline', fechasFichas, async cambiados => {
+        for (const id of cambiados) {
+            try { dataCache[id] = (await cargarPersonaje(id)).datos; } catch (e) { /* queda la anterior */ }
+        }
+        render();
+    });
+}
+
 async function asegurarDataCargada() {
     const ids = [...new Set(participantes.filter(p => p.origen === 'json').map(p => p.personajeId))];
     await Promise.all(ids.map(async id => {
         if (dataCache[id]) return;
         try {
-            dataCache[id] = (await cargarPersonaje(id)).datos;
+            const [r] = await Promise.all([cargarPersonaje(id), sincronizarEstado(id, 'offline')]);
+            dataCache[id] = r.datos;
+            fechasFichas[id] = r.actualizado;
             console.log(`[combate] cargado ${rutaJsonPersonaje(id)} OK`);
         } catch (e) {
             console.error(`[combate] NO se pudo cargar ${rutaJsonPersonaje(id)}`, e);
@@ -717,8 +737,10 @@ async function agregarPersonajesJson(ids) {
         let data = dataCache[id];
         if (!data) {
             try {
-                data = (await cargarPersonaje(id)).datos;
+                const [r] = await Promise.all([cargarPersonaje(id), sincronizarEstado(id, 'offline')]);
+                data = r.datos;
                 dataCache[id] = data;
+                fechasFichas[id] = r.actualizado;
             } catch (e) {
                 mostrarAviso(`No pude cargar ${rutaJsonPersonaje(id)}`);
                 continue;
@@ -960,6 +982,7 @@ function construirListaParaRender() {
 
 async function render() {
     await asegurarDataCargada();
+    vigilarParticipantes();
 
     const cont = document.getElementById('lista-combate');
     cont.innerHTML = '';

@@ -39,6 +39,7 @@ import {
 } from "./Scripts/Core/Util.js";
 
 import { cargarPersonaje, registrarCambioCantidad } from "./Scripts/Core/Personajes.js";
+import { prefijoDe, sincronizarEstado, vigilar } from "./Scripts/Core/Estado.js";
 
 let modal, modalTitle, modalDesc, closeBtn, modalActions, useSpellBtn, modalContentPrincipal;
 
@@ -2025,7 +2026,20 @@ function tomarDescanso(tipo) {
     }
 }
 
-// Obtener qué personaje cargar desde la URL (?p=gangstur)
+let fechaFichaCargada = null;
+
+function hayVentanaAbierta() {
+    return [...document.querySelectorAll('.modal')].some(m => getComputedStyle(m).display !== 'none');
+}
+
+function recargarCuandoSePueda() {
+    if (hayVentanaAbierta()) {
+        setTimeout(recargarCuandoSePueda, 1500);
+        return;
+    }
+    location.reload();
+}
+
 // Obtener qué personaje cargar desde la URL (?p=gangstur)
 const params = new URLSearchParams(window.location.search);
 const personajeIdParam = params.get('p');
@@ -2037,8 +2051,12 @@ if (!personajeIdParam) {
 
 const personajeId = personajeIdParam || 'gangstur';
 
-// Prefijo único para localStorage de este personaje
-const STORAGE_PREFIX = `pj_${personajeId}_`;
+// Modo de la hoja: ?modo=online usa su propio estado (vida actual, ranuras gastadas, etc.);
+// sin ese parámetro es Offline. Cada modo tiene su registro en Supabase (ver Scripts/Core/Estado.js).
+const MODO = params.get('modo') === 'online' ? 'online' : 'offline';
+
+// Prefijo único para localStorage de este personaje y modo (Offline: pj_<id>_, Online: pjon_<id>_)
+const STORAGE_PREFIX = prefijoDe(personajeId, MODO);
 
 async function init() {
     modal = document.getElementById('skill-modal');
@@ -2051,7 +2069,12 @@ async function init() {
 
     // Supabase → última copia bajada en este dispositivo → .json de personajes/personajes_1/
     // (ver Scripts/Core/Personajes.js). Lo que depende del nivel ya viene calculado.
-    const { datos: data } = await cargarPersonaje(personajeId);
+    // El estado (vida actual, ranuras gastadas, usos, etc.) se baja de Supabase al mismo tiempo.
+    const [{ datos: data, actualizado: fichaActualizada }] = await Promise.all([
+        cargarPersonaje(personajeId),
+        sincronizarEstado(personajeId, MODO)
+    ]);
+    fechaFichaCargada = fichaActualizada;
 
     data.personaje.improvements = data.improvements;
 
@@ -4530,6 +4553,10 @@ async function init() {
     // Al final de todo, con el personaje ya completamente cargado: si había un descanso
     // grupal pendiente del Rastreador de Combate, se aplica solo acá.
     aplicarDescansoPendienteSiCorresponde();
+
+    // Si otro dispositivo o el DM cambian esta hoja, se recarga sola (esperando a que no haya
+    // ninguna ventana abierta, para no cortar lo que el jugador esté haciendo).
+    vigilar([personajeId], MODO, { [personajeId]: fechaFichaCargada }, recargarCuandoSePueda);
 }
 
 document.addEventListener('DOMContentLoaded', init);

@@ -65,6 +65,34 @@ export async function guardarPersonaje(id, datos) {
     });
 }
 
+// ---------- Estado de combate (vida actual, ranuras gastadas, etc.), uno por personaje y modo ----------
+
+export async function leerEstado(id, modo) {
+    const filas = await pedir(`/rest/v1/estados?select=datos,actualizado&personaje_id=eq.${encodeURIComponent(id)}&modo=eq.${modo}`);
+    return filas && filas.length ? filas[0] : null;
+}
+
+// Fechas de última modificación de varios personajes (para saber si algo cambió sin bajar todo).
+export async function leerFechas(ids, modo) {
+    const lista = ids.map(encodeURIComponent).join(',');
+    const [fichas, estados] = await Promise.all([
+        pedir(`/rest/v1/personajes?select=id,actualizado&id=in.(${lista})`),
+        pedir(`/rest/v1/estados?select=personaje_id,actualizado&modo=eq.${modo}&personaje_id=in.(${lista})`)
+    ]);
+    return {
+        fichas: Object.fromEntries(fichas.map(f => [f.id, f.actualizado])),
+        estados: Object.fromEntries(estados.map(e => [e.personaje_id, e.actualizado]))
+    };
+}
+
+// Mezcla "cambios" con el estado guardado. Un valor null borra ese dato. Devuelve la fecha nueva.
+export async function guardarEstado(id, modo, cambios) {
+    return pedir('/rest/v1/rpc/guardar_estado', {
+        metodo: 'POST',
+        cuerpo: { p_id: id, p_modo: modo, p_cambios: cambios }
+    });
+}
+
 // ---------- Sesión del DM ----------
 
 function guardarSesion(json, email) {
