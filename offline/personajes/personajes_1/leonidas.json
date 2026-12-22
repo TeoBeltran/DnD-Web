@@ -1,0 +1,600 @@
+{
+  "personaje": {
+    "nombre": "Leonidas",
+    "clase": "Clérigo",
+    "raza": "Hada",
+    "tamano": "diminuto",
+    "stats": {
+      "STR": 10,
+      "DEX": 14,
+      "CON": 14,
+      "INT": 8,
+      "WIS": 15,
+      "CHA": 10
+    }
+  },
+  "improvements": {
+    "race": [
+      {
+        "atributo": "DEX",
+        "valor": 3,
+        "motivo": "Fairy"
+      }
+    ],
+    "feats": [
+      {
+        "nivel": 1,
+        "nombre": "Fey Touched",
+        "atributos": {
+          "WIS": 1
+        }
+      }
+    ],
+    "asi": [
+      {
+        "nivel": 4,
+        "atributos": {
+          "WIS": 2
+        }
+      }
+    ]
+  },
+  "vidaFormula": {
+    "tiradas": [
+      5,
+      5,
+      5,
+      5,
+      5,
+      5
+    ]
+  },
+  "estadisticas": [
+    {
+      "nombre": "Vida",
+      "valor": "auto"
+    },
+    {
+      "nombre": "Nivel",
+      "valor": "7"
+    },
+    {
+      "nombre": "CA",
+      "valor": "auto"
+    },
+    {
+      "nombre": "Iniciativa",
+      "valor": "auto"
+    },
+    {
+      "nombre": "Velocidad",
+      "valor": "30ft"
+    },
+    {
+      "nombre": "Percepción P.",
+      "valor": "11"
+    },
+    {
+      "nombre": "Proficiencia",
+      "valor": "auto"
+    },
+    {
+      "nombre": "Hit Dice",
+      "valor": "auto"
+    }
+  ],
+  "habilidades": [
+    {
+      "nombre": "Acrobacias",
+      "proficiente": false
+    },
+    {
+      "nombre": "Atletismo",
+      "proficiente": false
+    },
+    {
+      "nombre": "Conoc. Arcano",
+      "proficiente": false
+    },
+    {
+      "nombre": "Engaño",
+      "proficiente": false
+    },
+    {
+      "nombre": "Historia",
+      "proficiente": false
+    },
+    {
+      "nombre": "Interpretación",
+      "proficiente": false
+    },
+    {
+      "nombre": "Intimidación",
+      "proficiente": false
+    },
+    {
+      "nombre": "Investigación",
+      "proficiente": false
+    },
+    {
+      "nombre": "Juego de manos",
+      "proficiente": false
+    },
+    {
+      "nombre": "Medicina",
+      "proficiente": true
+    },
+    {
+      "nombre": "Naturaleza",
+      "proficiente": false
+    },
+    {
+      "nombre": "Percepción",
+      "proficiente": false
+    },
+    {
+      "nombre": "Persuasión",
+      "proficiente": true
+    },
+    {
+      "nombre": "Perspicacia",
+      "proficiente": true
+    },
+    {
+      "nombre": "Religión",
+      "proficiente": true
+    },
+    {
+      "nombre": "Sigilo",
+      "proficiente": false
+    },
+    {
+      "nombre": "Supervivencia",
+      "proficiente": false
+    },
+    {
+      "nombre": "Trato animal",
+      "proficiente": false
+    }
+  ],
+  "background": {
+    "nombre": "Shelter of the Faithful",
+    "habilidades": [
+      {
+        "nombre": "Shelter of the Faithful",
+        "desc": "Vos y tus compañeros pueden recibir hospitalidad gratuita en templos de tu fe: curación, descanso, comida y refugio. Los sacerdotes te tratan como un igual."
+      }
+    ]
+  },
+  "rasgos": [
+    {
+      "nombre": "Disciple of Life",
+      "desc": "Cuando curás vida con un hechizo de nivel 1 o mayor, la criatura recupera vida adicional igual a 2 + el nivel del hechizo."
+    },
+    {
+      "nombre": "Blessed Healer",
+      "desc": "Cuando lanzás un hechizo de curación de nivel 1 o mayor sobre otra criatura, vos también recuperás HP igual a 2 + el nivel del hechizo."
+    },
+    {
+      "nombre": "Volar",
+      "desc": "Podés moverte 30 ft de distancia mientras volás."
+    },
+    {
+      "nombre": "Spiritual Weapon: bono WIS",
+      "desc": "Spiritual Weapon suma WIS al daño.",
+      "bonoDano": "WIS",
+      "aplicaA": "hechizo:Spiritual Weapon"
+    }
+  ],
+  "habilidadesUso": [
+    {
+      "nombre": "Channel Divinity",
+      "usos": "2/2",
+      "usosPorNivel": {
+        "1": 1,
+        "6": 2,
+        "18": 3
+      },
+      "recupera": "corto",
+      "desc": "Tenés usos por descanso corto (1 a nivel 1, 2 desde nivel 6, 3 desde nivel 18). Cada vez que uses Channel Divinity, gastá 1 uso de este contador y elegí una de las opciones de abajo (Turn Undead, Harness Divine Power o Preserve Life)."
+    },
+    {
+      "nombre": "Channel Divinity: Turn Undead",
+      "accion": "Acción",
+      "distancia": "30 ft",
+      "duracion": "1 minuto",
+      "desc": "Cuando veas o escuches un No-Muerto a 30 ft, hace tirada de salvación de WIS. Si falla, queda asustado durante 1 minuto o hasta recibir daño. Consume 1 uso de Channel Divinity."
+    },
+    {
+      "nombre": "Channel Divinity: Harness Divine Power",
+      "accion": "Acción Bonus",
+      "distancia": "Propio",
+      "desc": "Tocá tu símbolo sagrado (cruz) y recuperás un spell slot. El nivel del slot recuperado no puede ser mayor a la mitad de tu proficiency bonus (redondeado hacia arriba). Consume 1 uso de Channel Divinity.",
+      "consumeUsoDe": "Channel Divinity",
+      "restaurarRanura": {
+        "maxNivelFormula": "mitadProficienciaArriba"
+      }
+    },
+    {
+      "nombre": "Channel Divinity: Preserve Life",
+      "accion": "Acción",
+      "distancia": "30 ft",
+      "desc": "Presentá tu símbolo sagrado y curá un total de HP igual a tu nivel de Clérigo × 5. Podés repartir esos puntos entre cualquier cantidad de criaturas a 30 ft (incluído vos). No funciona con criaturas a 0 HP. Consume 1 uso de Channel Divinity."
+    },
+    {
+      "nombre": "Fairy Magic: Faerie Fire",
+      "usos": "1/1",
+      "recupera": "largo",
+      "accion": "Acción",
+      "distancia": "60 ft",
+      "duracion": "Concentración, 1 minuto",
+      "desc": "Cada objeto y criatura en un cubo de 20 ft dentro del rango queda iluminado. Las criaturas afectadas no se benefician de invisibilidad. Las tiradas de ataque contra ellas tienen ventaja."
+    },
+    {
+      "nombre": "Fairy Magic: Enlarge/Reduce",
+      "usos": "1/1",
+      "recupera": "largo",
+      "accion": "Acción",
+      "distancia": "30 ft",
+      "duracion": "Concentración, 1 minuto",
+      "desc": "Una criatura u objeto que veas dentro del rango aumenta o disminuye de tamaño. Si elige Enlarge: gana una categoría de tamaño, ventaja en tiradas de STR y +1d4 al daño con armas. Si Reduce: pierde una categoría, desventaja en STR y -1d4 al daño con armas."
+    },
+    {
+      "nombre": "Lesser Restoration",
+      "usos": "99/99",
+      "nivel": "NIVEL 2",
+      "accion": "Acción",
+      "distancia": "Toque",
+      "desc": "Tocás a una criatura y podés terminar una de las siguientes condiciones: enfermedad, ceguera, sordera o parálisis."
+    },
+    {
+      "nombre": "Amuleto del Devoto: tocar símbolo sagrado",
+      "usos": "1/1",
+      "recupera": "largo",
+      "accion": "Acción",
+      "desc": "Una vez por descanso largo, tocá el Amuleto del Devoto y recuperás 1 uso gastado de Channel Divinity.",
+      "restaurarUsoDe": "Channel Divinity"
+    },
+    {
+      "nombre": "Perla de poder (Pearl of Power)",
+      "usos": "1/1",
+      "recupera": "largo",
+      "accion": "Acción",
+      "desc": "Recupera un espacio de conjuro gastado de nivel 3 o menor."
+    },
+    {
+      "nombre": "Amuleto de cicatrización de heridas (Periapt of Wound Closure)",
+      "usos": "pasivo",
+      "accion": "Ninguna",
+      "desc": "Mientras llevás puesto este amuleto, estabilizás automáticamente cuando estás moribundo. Además, cada vez que tirás un dado de golpe para recuperar puntos de vida, recuperás el máximo posible en vez de tirar el dado."
+    }
+  ],
+  "equipo": [
+    {
+      "nombre": "Breastplate +1",
+      "esArmadura": true,
+      "tipoArmadura": "media",
+      "armaduraBase": 16,
+      "manos": 0,
+      "peso": 19,
+      "valor": 0,
+      "magico": true,
+      "desc": "Armadura media mágica. CA: 16 + Modificador de Destreza (máximo +2)."
+    },
+    {
+      "nombre": "Martillo de Guerra (1 mano)",
+      "dano": "1d8",
+      "tipoDano": "contundente",
+      "tipo": "melee",
+      "manos": 1,
+      "peso": 2,
+      "valor": 15,
+      "accion": "Acción",
+      "distancia": "Melee 5 ft",
+      "desc": "Versátil empuñado a una mano: 1d8+STR contundente."
+    },
+    {
+      "nombre": "Martillo de Guerra (2 manos)",
+      "dano": "1d10",
+      "tipoDano": "contundente",
+      "tipo": "melee",
+      "manos": 2,
+      "peso": 0,
+      "valor": 0,
+      "accion": "Acción",
+      "distancia": "Melee 5 ft",
+      "desc": "Versátil empuñado a dos manos: 1d10+STR contundente."
+    },
+    {
+      "nombre": "Martillo Liviano (1 mano)",
+      "dano": "1d4",
+      "tipoDano": "contundente",
+      "tipo": "melee",
+      "manos": 1,
+      "peso": 1,
+      "valor": 2,
+      "accion": "Acción",
+      "distancia": "Melee 5 ft / Arrojadizo 20/60 ft",
+      "desc": "Arrojadizo. Empuñado a una mano: 1d4+STR contundente. Como arma arrojadiza, podés lanzarlo hasta 20 ft (60 ft con desventaja)."
+    },
+    {
+      "nombre": "Amuleto del Devoto (Amulet of the Devout) +1",
+      "equipable": true,
+      "manos": 0,
+      "peso": 1,
+      "valor": 1500,
+      "magico": true,
+      "desc": "Amuleto mágico con tu símbolo sagrado. Mientras esté equipado, otorga +1 a las tiradas de ataque con hechizos de clérigo y +1 a la CD de tus conjuros de clérigo.",
+      "efectos": [
+        {
+          "tipo": "bonoAtaqueHechizo",
+          "valor": 1
+        },
+        {
+          "tipo": "bonoCDHechizo",
+          "valor": 1
+        }
+      ]
+    }
+  ],
+  "hechizos": {
+    "ranuras": [
+      {
+        "nivel": "Nivel 1",
+        "cantidad": "4",
+        "recupera": "largo"
+      },
+      {
+        "nivel": "Nivel 2",
+        "cantidad": "3",
+        "recupera": "largo"
+      },
+      {
+        "nivel": "Nivel 3",
+        "cantidad": "3",
+        "recupera": "largo"
+      },
+      {
+        "nivel": "Nivel 4",
+        "cantidad": "1",
+        "recupera": "largo"
+      }
+    ],
+    "lista": [
+      {
+        "nivel": "CANTRIPS",
+        "nombre": "Druidcraft",
+        "accion": "Acción",
+        "distancia": "30 ft",
+        "desc": "Crea pequeños efectos mágicos de naturaleza dentro del rango: predecir el clima, encender/apagar una vela, o hacer aparecer efectos sensoriales pequeños (flores, brisa, sonidos)."
+      },
+      {
+        "nivel": "CANTRIPS",
+        "nombre": "Guidance",
+        "accion": "Acción",
+        "distancia": "Toque",
+        "duracion": "Concentración, 1 minuto",
+        "desc": "Tocá una criatura. Antes de que termine el hechizo, una vez la criatura puede sumar 1d4 a una tirada de habilidad que haga."
+      },
+      {
+        "nivel": "CANTRIPS",
+        "nombre": "Sacred Flame",
+        "dano": "1d8",
+        "escala": {
+          "5": "2d8",
+          "11": "3d8",
+          "17": "4d8"
+        },
+        "tipoDano": "radiante",
+        "accion": "Acción",
+        "distancia": "60 ft",
+        "desc": "Una criatura dentro del rango debe hacer salvación de DEX. Si falla, recibe daño radiante (escala con nivel). Ignora cobertura."
+      },
+      {
+        "nivel": "CANTRIPS",
+        "nombre": "Thaumaturgy",
+        "accion": "Acción",
+        "distancia": "30 ft",
+        "duracion": "Hasta 1 minuto",
+        "desc": "Crea efectos mágicos menores: hacer temblar el suelo, abrir puertas, cambiar tu voz para amplificarla 3×, o generar sonidos sobrenaturales."
+      },
+      {
+        "nivel": "CANTRIPS",
+        "nombre": "Toll the Dead",
+        "dano": "1d8",
+        "escala": {
+          "5": "2d8",
+          "11": "3d8",
+          "17": "4d8"
+        },
+        "tipoDano": "necrótico",
+        "accion": "Acción",
+        "distancia": "60 ft",
+        "desc": "Un enemigo dentro del rango debe hacer salvación de WIS. Si falla, recibe 1d8 de daño necrótico (o 1d12 si ya está herido). El daño escala con nivel del personaje."
+      },
+      {
+        "nivel": "NIVEL 1",
+        "nombre": "Bless",
+        "accion": "Acción",
+        "distancia": "30 ft",
+        "duracion": "Concentración, 1 minuto",
+        "desc": "Bendecís a 3 criaturas a elección dentro del rango. Cuando hagan una tirada de ataque o salvación antes que termine el hechizo, tiran 1d4 y lo suman al resultado."
+      },
+      {
+        "nivel": "NIVEL 1",
+        "nombre": "Cure Wounds",
+        "dano": "1d8",
+        "tipoDano": "curación",
+        "accion": "Acción",
+        "distancia": "Toque",
+        "desc": "Tocás a una criatura y recupera 1d8 + modificador de WIS HP. Cada slot superior al nivel 1 aumenta la curación en 1d8. Si Disciple of Life: cura 2 + nivel del hechizo extra.",
+        "escalaSlot": {
+          "danoPorNivel": {
+            "1": "1d8",
+            "2": "2d8",
+            "3": "3d8",
+            "4": "4d8"
+          }
+        },
+        "efectos": [
+          {
+            "tipo": "autoCuracion",
+            "formula": "2 + nivelHechizo",
+            "rasgoRequerido": "Blessed Healer",
+            "descripcion": "Blessed Healer (te curás a vos mismo)"
+          },
+          {
+            "tipo": "autoCuracion",
+            "formula": "2 + nivelHechizo",
+            "rasgoRequerido": "Disciple of Life",
+            "descripcion": "Disciple of Life (curación extra al objetivo)"
+          }
+        ]
+      },
+      {
+        "nivel": "NIVEL 1",
+        "nombre": "Detect Magic",
+        "accion": "Acción",
+        "distancia": "Propio",
+        "duracion": "Concentración, 10 minutos",
+        "desc": "Mientras dura, sentís magia a 30 ft. Podés ver un aura alrededor de objetos o criaturas mágicas y conocer la escuela de magia."
+      },
+      {
+        "nivel": "NIVEL 1",
+        "nombre": "Guiding Bolt",
+        "dano": "4d6",
+        "tipoDano": "radiante",
+        "accion": "Acción",
+        "distancia": "120 ft",
+        "desc": "Hacé un ataque mágico a distancia. Si golpea, hace 4d6 radiante y el próximo ataque contra el objetivo antes de tu próximo turno tiene ventaja. Cada slot superior al 1 suma 1d6.",
+        "escalaSlot": {
+          "danoPorNivel": {
+            "1": "4d6",
+            "2": "5d6",
+            "3": "6d6",
+            "4": "7d6"
+          }
+        }
+      },
+      {
+        "nivel": "NIVEL 1",
+        "nombre": "Healing Word",
+        "dano": "1d4",
+        "tipoDano": "curación",
+        "accion": "Acción Bonus",
+        "distancia": "60 ft",
+        "desc": "Una criatura elegida recupera 1d4 + WIS HP. Cada slot superior al 1 suma 1d4. Si Disciple of Life: cura 2 + nivel del hechizo extra.",
+        "efectos": [
+          {
+            "tipo": "autoCuracion",
+            "formula": "2 + nivelHechizo",
+            "rasgoRequerido": "Blessed Healer",
+            "descripcion": "Blessed Healer (te curás a vos mismo)"
+          },
+          {
+            "tipo": "autoCuracion",
+            "formula": "2 + nivelHechizo",
+            "rasgoRequerido": "Disciple of Life",
+            "descripcion": "Disciple of Life (curación extra al objetivo)"
+          }
+        ]
+      },
+      {
+        "nivel": "NIVEL 1",
+        "nombre": "Shield of Faith",
+        "accion": "Acción Bonus",
+        "distancia": "60 ft",
+        "duracion": "Concentración, 10 minutos",
+        "desc": "Un campo reluciente rodea a una criatura a elección dentro del rango, dándole +2 de CA mientras dure el hechizo."
+      },
+      {
+        "nivel": "NIVEL 2",
+        "nombre": "Hold Person",
+        "accion": "Acción",
+        "distancia": "60 ft",
+        "duracion": "Concentración, 1 minuto",
+        "desc": "Un humanoide elegido debe hacer salvación de WIS o queda paralizado. Puede repetir la salvación al final de cada turno."
+      },
+      {
+        "nivel": "NIVEL 2",
+        "nombre": "Spiritual Weapon",
+        "dano": "1d8",
+        "tipoDano": "fuerza",
+        "accion": "Acción Bonus",
+        "distancia": "60 ft",
+        "duracion": "1 minuto",
+        "desc": "Crea un arma espiritual flotante. Cuando aparece y como Acción Bonus en turnos siguientes, ataca a una criatura a 5 ft del arma haciendo 1d8 + WIS de daño de fuerza. Cada 2 slots superiores suma 1d8."
+      },
+      {
+        "nivel": "NIVEL 3",
+        "nombre": "Mass Healing Word",
+        "dano": "1d4",
+        "tipoDano": "curación",
+        "accion": "Acción Bonus",
+        "distancia": "60 ft",
+        "desc": "Hasta 6 criaturas elegidas recuperan 1d4 + WIS HP. Cada slot superior al 3 suma 1d4. Si Disciple of Life: cura 2 + nivel del hechizo extra a cada una.",
+        "efectos": [
+          {
+            "tipo": "autoCuracion",
+            "formula": "2 + nivelHechizo",
+            "rasgoRequerido": "Blessed Healer",
+            "descripcion": "Blessed Healer (te curás a vos mismo)"
+          },
+          {
+            "tipo": "autoCuracion",
+            "formula": "2 + nivelHechizo",
+            "rasgoRequerido": "Disciple of Life",
+            "descripcion": "Disciple of Life (curación extra a cada criatura)"
+          }
+        ]
+      },
+      {
+        "nivel": "NIVEL 3",
+        "nombre": "Spirit Guardians",
+        "dano": "3d8",
+        "tipoDano": "radiante",
+        "accion": "Acción",
+        "distancia": "Propio (radio 15 ft)",
+        "duracion": "Concentración, 10 minutos",
+        "desc": "Invocás espíritus en un radio de 15 ft alrededor tuyo. Los enemigos dentro del área tienen velocidad reducida a la mitad. Cuando una criatura entra al área o empieza su turno ahí, hace salvación de WIS o recibe 3d8 radiante (mitad si pasa). Cada slot superior al 3 suma 1d8."
+      },
+      {
+        "nivel": "NIVEL 3",
+        "nombre": "Revivify",
+        "accion": "Acción",
+        "distancia": "Toque",
+        "componentes": "V, S, M (diamante de 300 gp consumido)",
+        "desc": "Tocás a una criatura que murió hace menos de 1 minuto. La criatura vuelve a la vida con 1 HP. No funciona si el cuerpo fue destruido o el alma no está libre."
+      },
+      {
+        "nivel": "NIVEL 4",
+        "nombre": "Death Ward",
+        "accion": "Acción",
+        "distancia": "Toque",
+        "duracion": "8 horas",
+        "desc": "Si el objetivo cae a 0 HP por primera vez durante la duración, en vez de caer inconsciente baja a 1 HP. Si es afectado por un efecto que lo mataría instantáneamente, lo niega una vez."
+      }
+    ]
+  },
+  "inventario": [
+    {
+      "nombre": "Leña",
+      "peso": 1,
+      "cantidad": 0,
+      "desc": "Trozo de madera para hacer fuego. Cada pedazo dura aproximadamente 1 hora encendido."
+    },
+    {
+      "nombre": "Oro",
+      "peso": 0.02,
+      "cantidad": 50,
+      "desc": "Piezas de Oro."
+    },
+    {
+      "nombre": "Greater Healing Potion",
+      "peso": 0.25,
+      "cantidad": 3,
+      "accion": "Acción",
+      "desc": "Al beber esta poción recuperás 4d4 + 4 puntos de vida."
+    }
+  ]
+}

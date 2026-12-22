@@ -1,0 +1,851 @@
+/* Estilo Pergamino para Hoja de Personaje */
+:root {
+    --bg-color: #f5f0e1;
+    --card-bg: #eae3d0;
+    --btn-bg: #fbf9f4;
+    --accent-color: #5d4037;
+    --accent-hover: #795548;
+    --text-color: #2e1a10;
+    --text-muted: #8d6e63;
+    --border-color: #d7ccc8;
+    --border-radius: 8px;
+
+    /* Colores "de identidad" reutilizados en toda la app (vida por %, proficiency,
+       botones de daño/cura, contadores de turno agotados, etc.) — variables para que el
+       tema oscuro pueda pastelizarlos sin tener que tocar cada regla que los usa. */
+    --violeta-fill: #6a1b9a;   /* fondo de badge/botón lleno con texto blanco encima */
+    --violeta-texto: #6a1b9a;  /* borde o texto directo sobre el fondo de la página/card */
+    --rojo-fill: #c62828;
+    --verde-fill: #2e7d32;
+    --amarillo-fill: #f9a825;
+    --naranja-fill: #ef6c00;
+    --gris-fill: #616161;
+    --azul-fill: #1976d2;
+    --vida-full-fill: #1b5e20; /* verde más oscuro que --verde-fill, a propósito (vida al máximo) */
+
+    /* Versiones MUY suaves de verde/rojo, solo para fondos (nunca texto) — usadas en los pips de
+       salvación de muerte sin marcar todavía, para que se note de un vistazo cuál es de acierto y
+       cuál de fallo antes de tocarlos, sin competir con el verde/rojo "lleno" ya tildado. */
+    --verde-pastel-bg: #dcedc8;
+    --rojo-pastel-bg: #f8d7da;
+}
+
+/* ===== Tema oscuro (toggle 🌙/☀️ en cada página, guardado en localStorage["tema"]) =====
+   Misma paleta "pergamino" pero invertida a marrones bien oscuros con acento cobrizo/dorado,
+   en vez de un gris genérico — para mantener la identidad visual de la app.
+   --accent-color acá es un compromiso: se usa TANTO de fondo de botón con texto blanco
+   (necesita ser bastante oscuro para que el blanco contraste) COMO de texto/borde sobre el
+   fondo oscuro de página (necesita ser bastante claro para contrastar ahí) — un cobrizo medio
+   funciona razonablemente en los dos roles sin quedar perfecto en ninguno.
+   Los "colores de identidad" de abajo siguen la misma idea que pidió el usuario explícitamente:
+   mismo tono/familia (rojo sigue siendo rojo, violeta sigue siendo violeta) pero una versión
+   más clara/pastel — un color oscuro y saturado sobre un fondo de página YA oscuro se pierde
+   y obliga a forzar la vista; una versión más clara del mismo tono se destaca sin quedar
+   "gritón" como sería usar el tono de tema claro tal cual. */
+html[data-theme="dark"] {
+    --bg-color: #1b140f;
+    --card-bg: #2a2018;
+    --btn-bg: #362a1e;
+    --accent-color: #b8763f;
+    --accent-hover: #cf8f54;
+    --text-color: #ece3d6;
+    --text-muted: #a99885;
+    --border-color: #4a3a2c;
+
+    --violeta-fill: #9161b8;
+    --violeta-texto: #d7aee8;
+    --rojo-fill: #e0645f;
+    --verde-fill: #5fb768;
+    --amarillo-fill: #f4c04d;
+    --naranja-fill: #f0964d;
+    --gris-fill: #9e9e9e;
+    --azul-fill: #64b5f6;
+    --vida-full-fill: #5fb768;
+
+    --verde-pastel-bg: #2e4a30;
+    --rojo-pastel-bg: #4a2c2c;
+}
+
+/* Colores de texto inyectados como estilo inline por script.js (línea celeste de
+   acción/distancia/duración, texto de daño/curación en modales, "Percepción P." en rojo
+   oscuro, texto de Maestría de Arma en violeta) que no pasan por variables CSS: quedaban
+   demasiado oscuros/poco visibles sobre el nuevo fondo oscuro, así que se los reemplaza acá
+   por las mismas versiones pastel que usa el resto de la app (--rojo-fill/--verde-fill/
+   --violeta-texto). El selector usa [style^="..."] (el color es siempre la primera propiedad
+   en esos estilos inline puntuales) para no pisar por accidente ningún "background-color" que
+   contenga el mismo texto (ej. "background-color: #2e7d32" también contiene la substring
+   "color: #2e7d32"). */
+html[data-theme="dark"] [style^="color: #0277bd"] { color: #4fc3f7 !important; }
+html[data-theme="dark"] [style^="color: #2e7d32"] { color: var(--verde-fill) !important; }
+html[data-theme="dark"] [style^="color: #c62828"] { color: var(--rojo-fill) !important; }
+html[data-theme="dark"] [style^="color: #8b0000"] { color: var(--rojo-fill) !important; }
+html[data-theme="dark"] [style^="color:#6a1b9a"] { color: var(--violeta-texto) !important; }
+html[data-theme="dark"] [style^="color: #6a1b9a"] { color: var(--violeta-texto) !important; }
+
+/* Badges/botones con fondo violeta lleno + texto blanco generados inline por script.js
+   (daño de hechizo/arma, cantidad de inventario, ítems de lista "¿Qué puedo usar?", etc.) —
+   dos variantes de selector porque algunos strings de estilo llevan espacio después de
+   los ":" y otros no. */
+html[data-theme="dark"] [style*="background-color: #6a1b9a"] { background-color: var(--violeta-fill) !important; }
+html[data-theme="dark"] [style*="background-color:#6a1b9a"] { background-color: var(--violeta-fill) !important; }
+
+/* Mismo criterio para badges verdes llenos ("✓ Equipado", bono de ataque de un arma
+   mágica, badges de bono de arma en enemigo.js). */
+html[data-theme="dark"] [style*="background-color: #2e7d32"] { background-color: var(--verde-fill) !important; }
+html[data-theme="dark"] [style*="background-color:#2e7d32"] { background-color: var(--verde-fill) !important; }
+
+/* Botón "Usar X" del modal de hechizo/habilidad/arma: script.js le pone #6a1b9a como color
+   de fondo "activo" por default (y gris #999 cuando está deshabilitado) — acá se apunta al
+   estado habilitado con :not(:disabled) en vez de intentar matchear el string de estilo, que
+   puede llegar serializado como rgb(...) según el navegador. */
+html[data-theme="dark"] #use-spell-btn:not(:disabled) { background-color: var(--violeta-fill) !important; }
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+}
+
+.container {
+    width: 100%;
+    max-width: 800px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+    border-bottom: 2px solid var(--accent-color);
+    padding-bottom: 10px;
+}
+
+h1 {
+    margin: 0;
+    color: var(--accent-color);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.skills-container {
+    background-color: var(--card-bg);
+    padding: 20px;
+    border-radius: var(--border-radius);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    border: 1px solid var(--border-color);
+}
+
+h2 {
+    margin-top: 0;
+    border-bottom: 1px solid var(--text-muted);
+    padding-bottom: 5px;
+}
+
+.skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+/* ===== Secciones plegables (Habilidades, Rasgos, Características Activas,
+   Armas y Armaduras, Hechizos, Mejoras) — Estadísticas/Modificadores/Salvaciones
+   siguen siendo <section> normales, fijas, sin tocar. ===== */
+details.skills-container {
+    padding: 0;
+}
+
+details.skills-container > summary {
+    cursor: pointer;
+    list-style: none;
+    padding: 20px;
+    margin: 0;
+}
+
+details.skills-container > summary::-webkit-details-marker {
+    display: none;
+}
+
+details.skills-container > summary::marker {
+    content: "";
+}
+
+details.skills-container > summary h2 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 0; /* si no, el margen por defecto del h2 queda atrapado dentro del padding del summary y duplica el espacio */
+}
+
+details.skills-container > summary h2::after {
+    content: '▾';
+    font-size: 0.85em;
+    color: var(--text-muted);
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+}
+
+details.skills-container[open] > summary h2::after {
+    transform: rotate(180deg);
+}
+
+details.skills-container > summary:hover h2::after {
+    color: var(--accent-color);
+}
+
+details.skills-container > .contenido-plegable {
+    padding: 0 20px 20px 20px;
+}
+
+/* El summary ya tiene su propio padding-bottom de 20px como espacio después del título/línea
+   divisoria: si la primera grilla dentro del contenido plegable también suma su margin-top de
+   20px (heredado de .skills-grid), el espacio queda duplicado (~40-50px en vez de ~20-30px).
+   Se anula acá SOLO para la primera grilla de cada sección plegable. */
+details.skills-container > .contenido-plegable > .skills-grid:first-child {
+    margin-top: 0;
+}
+
+.skill-btn {
+    background-color: var(--btn-bg);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    padding: 12px;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    text-align: left;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.skill-btn:hover {
+    background-color: var(--accent-color);
+    border-color: var(--accent-hover);
+    color: #f5f0e1;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.skill-mod {
+    font-weight: bold;
+    background-color: rgba(0,0,0,0.05);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.9rem;
+}
+
+.skill-btn:hover .skill-mod {
+    background-color: rgba(255,255,255,0.2);
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 100;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(3px);
+    align-items: center;
+    justify-content: center;
+    /* flex-wrap + gap: no afectan a los modales de un solo .modal-content (caso normal), pero
+       permiten que #skill-modal muestre el detalle y la imagen del equipable lado a lado,
+       centrados como grupo, y que se apilen solos si no entran (pantallas chicas). */
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.modal-content {
+    background-color: var(--card-bg);
+    margin: auto;
+    padding: 25px;
+    border: 2px solid var(--accent-color);
+    border-radius: var(--border-radius);
+    width: 80%;
+    max-width: 500px;
+    max-height: 88vh;
+    overflow-y: auto;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.2);
+    animation: fadeIn 0.3s ease;
+    color: var(--text-color);
+}
+
+/* Cuando el detalle de un item se muestra junto con la imagen del equipable (ver
+   #modal-imagen-equipo en personaje.html), se angosta un poco para que el PAR quede centrado
+   en vez de que el texto solo se centre y la imagen quede pegada muy a la derecha.
+   IMPORTANTE: también hay que anular el "margin: auto" de .modal-content acá. En un flex
+   container, un margin:auto en un item absorbe TODO el espacio libre de ese lado — si los dos
+   hijos (detalle + imagen) lo tienen, cada uno se estira hacia su borde y quedan lejísimos
+   entre sí en vez de pegados como par. Con margin:0 en ambos, el justify-content:center de
+   .modal es quien los centra juntos, respetando el "gap" de por medio. */
+.modal-content.con-imagen-lateral {
+    max-width: 400px;
+    margin: 0;
+}
+
+/* Misma razón que .con-imagen-lateral de arriba: #modal-imagen-equipo también tiene la clase
+   .modal-content (para heredar fondo/borde/sombra), así que también hereda su margin:auto y
+   hay que anularlo acá para que no se estire hacia el borde derecho de la pantalla. */
+#modal-imagen-equipo {
+    margin: 0;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Cubre .close-btn Y todas sus variantes con sufijo (.close-btn-hp, .close-btn-ca,
+   .close-btn-inventario, .close-btn-familiar, .close-btn-wildshape, etc.) — cada modal
+   usa su propia clase para poder engancharle su propio listener en script.js, pero
+   todas tienen que verse y posicionarse igual. */
+[class^="close-btn"] {
+    color: var(--text-muted);
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+[class^="close-btn"]:hover {
+    color: var(--accent-color);
+}
+
+#modal-title {
+    color: var(--accent-color);
+    margin-top: 0;
+    font-size: 1.5rem;
+    text-transform: uppercase;
+}
+
+#modal-desc {
+    line-height: 1.6;
+    color: var(--text-color);
+}
+
+.skill-btn.proficient {
+    border: 2px solid var(--violeta-texto) !important; /* Borde violeta */
+}
+
+.skill-btn.proficient .skill-mod {
+    background-color: var(--violeta-fill) !important; /* Fondo del numerito violeta */
+    color: white !important;
+}
+
+/* Expertise (doble bono de competencia): mismo violeta de "proficient" pero con un borde
+   doble dorado encima, para que se distinga de un vistazo sin agregar un color nuevo a la
+   paleta. Requiere "proficiente" además de "experto" en el JSON (ver Estadisticas.js). */
+.skill-btn.experto {
+    border: 2px solid var(--violeta-texto) !important;
+    box-shadow: 0 0 0 2px #c9a227 !important;
+}
+
+.skill-btn.experto .skill-mod {
+    background-color: var(--violeta-fill) !important;
+    color: #ffe9a8 !important; /* Numerito en dorado clarito sobre el fondo violeta */
+}
+
+#rasgos-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+#rasgos-grid .skill-btn {
+    padding: 15px;
+    cursor: pointer;
+    text-align: left;
+}
+
+#rasgos-grid .skill-btn:hover {
+    background-color: var(--accent-color);
+    color: white;
+}
+
+#rasgos-grid .skill-btn:hover span {
+    color: white !important;
+}
+
+.skill-btn span, #modal-desc {
+    white-space: pre-line; 
+}
+
+/* Estilo específico para las etiquetas de hechizos en el título */
+.proficient {
+    color: var(--violeta-texto) !important; /* Violeta */
+    border-color: var(--violeta-texto) !important;
+}
+
+/* Opcional: Para mejorar el espaciado en pantallas pequeñas */
+@media (max-width: 600px) {
+    body {
+        padding: 10px !important;
+    }
+
+    .skills-container {
+        padding: 12px !important;
+    }
+
+    .skills-container > div {
+        flex-direction: column;
+        align-items: flex-start !important;
+    }
+    .skills-container > div > div {
+        margin-top: 10px;
+    }
+
+    #stats-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+    .stat-vacio {
+        display: none !important;
+    }
+
+    .modal-content {
+        width: 90% !important;
+        max-width: 90% !important;
+        margin: 10% auto !important;
+        padding: 15px !important;
+        box-sizing: border-box !important;
+    }
+
+    /* En pantallas chicas la imagen del equipable se apila debajo del detalle (por el
+       flex-wrap de .modal) en vez de ir al lado — la achicamos para que no ocupe toda la
+       pantalla como si fuera el detalle principal. */
+    #modal-imagen-equipo {
+        width: 150px !important;
+        max-width: 55% !important;
+        margin: 0 auto !important;
+    }
+}
+
+@media print {
+    /* Ocultar botones de descarga y el modal al imprimir */
+    #download-pdf, [class^="close-btn"], #skill-modal, #familiar-fab, #familiar-modal {
+        display: none !important;
+    }
+
+    /* Ajustar el contenedor principal */
+    .container {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 10px !important;
+    }
+
+    /* Evitar que las tarjetas se corten a la mitad en saltos de página */
+    .skill-btn {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    /* Reducir fuentes para que quepa más información */
+    h2 { font-size: 1.2rem; }
+    .skill-btn { font-size: 0.8rem; }
+
+    
+}
+
+
+/* Ranura sin usos disponibles */
+.skill-btn.ranura-vacia {
+    opacity: 0.4;
+    background-color: #d7ccc8;
+}
+
+/* Botón usar hechizo */
+#use-spell-btn:hover {
+    background-color: #4a148c;
+}
+
+#use-spell-btn:disabled {
+    background-color: #999;
+    cursor: not-allowed;
+}
+
+/* Ocultar el botón de reset al imprimir */
+@media print {
+    #reset-slots, #modal-actions {
+        display: none !important;
+    }
+}
+
+.info-personaje {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 8px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 140px;
+}
+
+.info-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.info-valor {
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: var(--accent-color);
+}
+
+/* Toast de notificación */
+#toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background-color: var(--violeta-fill);
+    color: white;
+    padding: 14px 28px;
+    border-radius: var(--border-radius);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    font-weight: bold;
+    z-index: 200;
+    opacity: 0;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    pointer-events: none;
+    max-width: 90%;
+    text-align: center;
+}
+
+#toast.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* Variante para advertencia (ranuras agotadas) */
+#toast.warning {
+    background-color: var(--rojo-fill);
+}
+
+@media print {
+    #toast { display: none !important; }
+}
+
+/* Botones del modal de vida */
+.hp-btn {
+    padding: 12px;
+    border: none;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: bold;
+    transition: all 0.2s ease;
+    color: white;
+}
+
+.hp-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.hp-damage {
+    background-color: var(--rojo-fill);
+}
+
+.hp-heal {
+    background-color: var(--verde-fill);
+}
+
+/* Botón de Vida en el grid de estadísticas se ve clickeable */
+#stats-grid .skill-btn.vida-btn {
+    cursor: pointer;
+}
+
+#stats-grid .skill-btn.vida-btn:hover {
+    background-color: var(--accent-color);
+    color: white;
+}
+
+/* Estadística modificada (vida máx. o CA cambiados respecto al original) */
+.skill-btn.modificado {
+    border: 2px solid var(--violeta-texto) !important;
+}
+
+.skill-btn.modificado .skill-mod {
+    background-color: var(--violeta-fill) !important;
+    color: white !important;
+}
+
+/* Hover especial para botones proficient y modificado: fondo violeta claro */
+.skill-btn.proficient:hover,
+.skill-btn.modificado:hover {
+    background-color: #b39ddb !important; /* Violeta claro */
+    border-color: #6a1b9a !important;
+    /* Fondo fijo y clarito (no sigue el tema oscuro a propósito, es un "flash" de hover) -
+       por eso el texto queda con un color oscuro fijo en vez de var(--text-color), que en
+       tema oscuro sería claro y quedaría ilegible sobre este fondo claro. */
+    color: #2e1a10 !important;
+}
+
+.skill-btn.proficient:hover .skill-mod,
+.skill-btn.modificado:hover .skill-mod {
+    background-color: #6a1b9a !important;
+    color: white !important;
+}
+
+/* Expertise mantiene el mismo hover violeta que proficient, pero conserva el aro dorado. */
+.skill-btn.experto:hover {
+    box-shadow: 0 0 0 2px #c9a227 !important;
+}
+
+.skill-btn.experto:hover .skill-mod {
+    color: #ffe9a8 !important;
+}
+
+/* Items del menú de turno: siempre clickeables (abren "¿Qué puedo usar con mi X?", o avisan
+   si ya no queda ese recurso este turno), así que siempre necesitan cursor y hover de botón. */
+.turno-item {
+    cursor: pointer !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.turno-item:hover {
+    background-color: #f5f0e1 !important;
+    border-color: var(--accent-color) !important;
+}
+
+.skill-btn.proficient:hover span,
+.skill-btn.modificado:hover span {
+    /* Fondo fijo y clarito (no sigue el tema oscuro a propósito, es un "flash" de hover) -
+       por eso el texto queda con un color oscuro fijo en vez de var(--text-color), que en
+       tema oscuro sería claro y quedaría ilegible sobre este fondo claro. */
+    color: #2e1a10 !important;
+}
+
+/* En tablets y celulares: Modificadores y Salvaciones en grid 2x3 */
+@media (max-width: 768px) {
+    #mods-grid,
+    #saves-grid,
+    #skills-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+}
+
+/* Stats: 3 columnas en desktop */
+@media (min-width: 601px) {
+    #stats-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+    }
+}
+
+/* Slot vacío para mantener el grid 3x3 */
+.stat-vacio {
+    visibility: hidden;
+}
+
+/* Títulos en bordó (recordatorio de actualizar) */
+.titulo-recordar {
+    color: #8b0000 !important;
+}
+
+/* Badges en hover: fondo violeta claro + borde y texto violeta oscuro (igual que las skills proficientes) */
+
+/* Atk Bonus (borde violeta, sin fondo) */
+.skill-btn:hover span[style*="border: 1px solid #6a1b9a"][style*="color: #6a1b9a"] {
+    background-color: #e1bee7 !important;
+    color: #4a148c !important;
+    border-color: #4a148c !important;
+}
+
+/* Daño (fondo violeta lleno) */
+.skill-btn:hover span.skill-mod[style*="background-color: #6a1b9a"] {
+    background-color: #e1bee7 !important;
+    color: #4a148c !important;
+    border: 1px solid #4a148c !important;
+}
+
+/* Tipo de daño y otros badges con borde marrón (manos, tipo de daño, etc.) */
+.skill-btn:hover span[style*="border: 1px solid var(--accent-color)"] {
+    background-color: #e1bee7 !important;
+    color: #4a148c !important;
+    border-color: #4a148c !important;
+}
+
+/* Modal de confirmación de inventario: por encima del modal de item */
+#inv-confirm-modal {
+    z-index: 150 !important;
+}
+
+/* Velocidad reducida por peso: badge en rojo */
+.skill-btn.velocidad-reducida {
+    border: 2px solid #c62828 !important;
+}
+
+.skill-btn.velocidad-reducida .skill-mod {
+    background-color: #c62828 !important;
+    color: white !important;
+}
+
+.skill-btn.velocidad-reducida:hover {
+    background-color: #ffcdd2 !important;
+    border-color: #c62828 !important;
+    /* Fondo fijo y clarito (no sigue el tema oscuro a propósito, es un "flash" de hover) -
+       por eso el texto queda con un color oscuro fijo en vez de var(--text-color), que en
+       tema oscuro sería claro y quedaría ilegible sobre este fondo claro. */
+    color: #2e1a10 !important;
+}
+
+.skill-btn.velocidad-reducida:hover .skill-mod {
+    background-color: #c62828 !important;
+    color: white !important;
+}
+
+.skill-btn.velocidad-reducida:hover span {
+    /* Fondo fijo y clarito (no sigue el tema oscuro a propósito, es un "flash" de hover) -
+       por eso el texto queda con un color oscuro fijo en vez de var(--text-color), que en
+       tema oscuro sería claro y quedaría ilegible sobre este fondo claro. */
+    color: #2e1a10 !important;
+}
+
+/* Color del tile de Vida según % actual — jugadores (personaje.html) Y enemigos
+   (enemigo.html), mismo criterio para los dos (resuelto en JS, acá solo el look de cada
+   clase): 100%-66% = verde, 65%-36% = amarillo, 35%-15% = naranja, <15% (pero >0) = rojo,
+   y exactamente 0 = gris (vida-cero) — sin zona neutra, siempre hay una clase puesta. Se
+   van encima de ".modificado" a propósito (definidas después en el archivo): en combate
+   importa más saber que la vida está crítica AHORA que si el máximo fue modificado en
+   algún momento. */
+.skill-btn.vida-full {
+    border: 2px solid var(--vida-full-fill) !important;
+}
+.skill-btn.vida-full .skill-mod {
+    background-color: var(--vida-full-fill) !important;
+    color: white !important;
+}
+.skill-btn.vida-full:hover {
+    background-color: #a5d6a7 !important;
+    border-color: #1b5e20 !important;
+    /* Fondo fijo y clarito (no sigue el tema oscuro a propósito, es un "flash" de hover) -
+       por eso el texto queda con un color oscuro fijo en vez de var(--text-color), que en
+       tema oscuro sería claro y quedaría ilegible sobre este fondo claro. */
+    color: #2e1a10 !important;
+}
+.skill-btn.vida-full:hover .skill-mod {
+    background-color: #1b5e20 !important;
+    color: white !important;
+}
+
+.skill-btn.vida-baja {
+    border: 2px solid var(--amarillo-fill) !important;
+}
+.skill-btn.vida-baja .skill-mod {
+    background-color: var(--amarillo-fill) !important;
+    color: #3e2723 !important;
+}
+.skill-btn.vida-baja:hover {
+    background-color: #fff59d !important;
+    border-color: #f9a825 !important;
+    /* Fondo fijo y clarito (no sigue el tema oscuro a propósito, es un "flash" de hover) -
+       por eso el texto queda con un color oscuro fijo en vez de var(--text-color), que en
+       tema oscuro sería claro y quedaría ilegible sobre este fondo claro. */
+    color: #2e1a10 !important;
+}
+.skill-btn.vida-baja:hover .skill-mod {
+    background-color: #f9a825 !important;
+    color: #3e2723 !important;
+}
+
+.skill-btn.vida-critica {
+    border: 2px solid var(--naranja-fill) !important;
+}
+.skill-btn.vida-critica .skill-mod {
+    background-color: var(--naranja-fill) !important;
+    color: white !important;
+}
+.skill-btn.vida-critica:hover {
+    background-color: #ffcc80 !important;
+    border-color: #ef6c00 !important;
+    /* Fondo fijo y clarito (no sigue el tema oscuro a propósito, es un "flash" de hover) -
+       por eso el texto queda con un color oscuro fijo en vez de var(--text-color), que en
+       tema oscuro sería claro y quedaría ilegible sobre este fondo claro. */
+    color: #2e1a10 !important;
+}
+.skill-btn.vida-critica:hover .skill-mod {
+    background-color: #ef6c00 !important;
+    color: white !important;
+}
+
+.skill-btn.vida-muy-critica {
+    border: 2px solid var(--rojo-fill) !important;
+}
+.skill-btn.vida-muy-critica .skill-mod {
+    background-color: var(--rojo-fill) !important;
+    color: white !important;
+}
+.skill-btn.vida-muy-critica:hover {
+    background-color: #ffcdd2 !important;
+    border-color: #c62828 !important;
+    /* Fondo fijo y clarito (no sigue el tema oscuro a propósito, es un "flash" de hover) -
+       por eso el texto queda con un color oscuro fijo en vez de var(--text-color), que en
+       tema oscuro sería claro y quedaría ilegible sobre este fondo claro. */
+    color: #2e1a10 !important;
+}
+.skill-btn.vida-muy-critica:hover .skill-mod {
+    background-color: #c62828 !important;
+    color: white !important;
+}
+
+.skill-btn.vida-cero {
+    border: 2px solid var(--gris-fill) !important;
+}
+.skill-btn.vida-cero .skill-mod {
+    background-color: var(--gris-fill) !important;
+    color: white !important;
+}
+.skill-btn.vida-cero:hover {
+    background-color: #e0e0e0 !important;
+    border-color: #616161 !important;
+    color: #2e1a10 !important;
+}
+.skill-btn.vida-cero:hover .skill-mod {
+    background-color: #616161 !important;
+    color: white !important;
+}
+
+
+/* ===== Botón flotante de tema claro/oscuro (toggle, esquina superior derecha) =====
+   Mismo botón en todas las páginas de la app — ver el <script> chiquito al lado de cada
+   <button id="btn-tema"> en el HTML para la lógica de guardado en localStorage["tema"]. */
+.btn-tema {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 50;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid var(--accent-color);
+    background-color: var(--card-bg);
+    color: var(--text-color);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    transition: background-color 0.2s ease;
+}
+
+.btn-tema:hover {
+    background-color: var(--accent-color);
+}

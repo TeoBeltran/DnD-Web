@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rastreador de Combate - DnD 5e</title>
+    <link rel="stylesheet" href="estilos.css">
+    <script>
+        // Aplica el tema guardado ANTES de pintar la página (evita el flash del tema por defecto).
+        (function () {
+            try {
+                if (localStorage.getItem('tema') === 'oscuro') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <style>
+        /* ===== Layout propio del rastreador de combate ===== */
+        body { display: block; padding: 20px 12px; }
+
+        .combate-container {
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .combate-layout {
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        .combate-col-izq {
+            flex: 1.4;
+            min-width: 0;
+        }
+
+        .combate-col-der {
+            flex: 1;
+            min-width: 0;
+            position: sticky;
+            top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        @media (max-width: 800px) {
+            .combate-layout {
+                flex-direction: column;
+            }
+            .combate-col-der {
+                position: static;
+                width: 100%;
+            }
+        }
+
+        .panel-lateral {
+            background-color: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 14px;
+        }
+
+        .panel-titulo {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .panel-turno #ronda-numero {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            text-align: center;
+        }
+
+        .panel-turno #turno-de {
+            text-align: center;
+            font-size: 1.1rem;
+            margin: 8px 0 14px 0;
+            min-height: 1.4em;
+        }
+
+        .btn-siguiente-turno {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: var(--border-radius);
+            background-color: var(--accent-color);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-siguiente-turno:hover { background-color: var(--accent-hover); }
+
+        .historial-lista {
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 4px;
+            max-height: 320px;
+            overflow-y: auto;
+        }
+
+        .historial-item {
+            font-size: 0.85rem;
+            padding: 5px 8px;
+            border-radius: var(--border-radius);
+            background-color: var(--bg-color);
+            border-left: 3px solid var(--border-color);
+        }
+
+        .historial-item.dano { border-left-color: var(--rojo-fill); }
+        .historial-item.cura { border-left-color: var(--verde-fill); }
+        .historial-item.vidamax { border-left-color: var(--violeta-texto); }
+        .historial-item.ca { border-left-color: var(--azul-fill); }
+
+        /* Divisor neutral de ronda: una línea gris centrada, para poder ubicar de un vistazo
+           dónde terminó una ronda y empezó la siguiente al mirar el log para atrás. */
+        .historial-divisor {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin: 2px 0;
+        }
+        .historial-divisor::before,
+        .historial-divisor::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background-color: var(--border-color);
+        }
+
+        /* Punto de color: quién es (aliado = jugador/familiar, rival = enemigo/manual).
+           Independiente del borde rojo/verde de daño/cura, que ya indica QUÉ pasó. */
+        .historial-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+        .historial-dot.aliado { background-color: var(--azul-fill); }
+        .historial-dot.rival { background-color: var(--naranja-fill); }
+
+        .historial-caida {
+            color: var(--rojo-fill);
+            font-weight: bold;
+        }
+
+        .historial-vacio {
+            color: var(--text-muted);
+            font-style: italic;
+            font-size: 0.85rem;
+        }
+
+        #bitacora-texto {
+            width: 100%;
+            box-sizing: border-box;
+            min-height: 220px;
+            resize: vertical;
+            padding: 10px 12px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: inherit;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        #bitacora-texto:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .bitacora-guardado {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-align: right;
+            min-height: 1.2em;
+            margin-top: 4px;
+        }
+
+        .combatiente-card.turno-activo {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px var(--accent-color);
+        }
+
+        .condiciones-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            padding: 0 14px 12px 14px;
+        }
+
+        .condicion-btn {
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-color);
+            border-radius: 6px;
+            padding: 3px 6px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            opacity: 0.45;
+            transition: all 0.15s ease;
+        }
+
+        .condicion-btn:hover { opacity: 0.8; }
+
+        .condicion-btn.activa {
+            opacity: 1;
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        /* Salvaciones de muerte (jugador a 0 HP) */
+        .muerte-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 0 14px 12px 14px;
+            font-size: 0.85rem;
+        }
+
+        .muerte-estado {
+            font-weight: bold;
+            color: var(--text-muted);
+        }
+
+        .muerte-estado.estable { color: var(--verde-fill); }
+        .muerte-estado.muerto { color: var(--rojo-fill); }
+
+        .muerte-pips {
+            display: inline-flex;
+            gap: 3px;
+        }
+
+        .muerte-pip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 1.5px solid var(--border-color);
+            font-size: 0.75rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            background-color: var(--bg-color);
+        }
+
+        /* Antes de tildarlos, un pip de "acierto" y uno de "fallo" se veían idénticos (mismo
+           círculo gris con un "○"), así que había que fijarse bien en cuál de las dos filas
+           estabas tocando. Se pintan de un pastel MUY suave (nunca tan fuerte como el estado
+           "lleno") de la familia de color que van a tomar al marcarse, para que se distingan
+           de un vistazo sin que compita visualmente con el pip ya tildado. */
+        .muerte-pip.exitos:not(.lleno) {
+            background-color: var(--verde-pastel-bg);
+            border-color: var(--verde-pastel-bg);
+        }
+
+        .muerte-pip.fallos:not(.lleno) {
+            background-color: var(--rojo-pastel-bg);
+            border-color: var(--rojo-pastel-bg);
+        }
+
+        .muerte-pip.exitos.lleno {
+            background-color: var(--verde-fill);
+            border-color: var(--verde-fill);
+            color: white;
+        }
+
+        .muerte-pip.fallos.lleno {
+            background-color: var(--rojo-fill);
+            border-color: var(--rojo-fill);
+            color: white;
+        }
+
+        .combate-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .combate-header h1 {
+            color: var(--accent-color);
+            margin-bottom: 4px;
+        }
+
+        .combate-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+
+        .combate-toolbar button {
+            padding: 10px 16px;
+            border: 2px solid var(--accent-color);
+            border-radius: var(--border-radius);
+            background-color: var(--card-bg);
+            color: var(--accent-color);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .combate-toolbar button:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .combate-toolbar button.btn-borrar {
+            border-color: var(--rojo-fill);
+            color: var(--rojo-fill);
+        }
+
+        .combate-toolbar button.btn-borrar:hover {
+            background-color: var(--rojo-fill);
+            color: white;
+        }
+
+        #lista-combate {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .combate-vacio {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 30px 10px;
+            font-style: italic;
+        }
+
+        .combatiente-card {
+            background-color: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+
+        .combatiente-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            cursor: pointer;
+        }
+
+        .combatiente-header:hover {
+            background-color: rgba(0,0,0,0.03);
+        }
+
+        .combatiente-icono {
+            font-size: 1.4rem;
+        }
+
+        .combatiente-nombre {
+            flex: 1;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: var(--text-color);
+        }
+
+        .combatiente-orden {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: bold;
+        }
+
+        .btn-quitar {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .btn-quitar:hover {
+            color: var(--rojo-fill);
+            background-color: rgba(198, 40, 40, 0.1);
+        }
+
+        .btn-abrir-ficha {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .btn-abrir-ficha:hover {
+            color: var(--accent-color);
+            background-color: rgba(0, 0, 0, 0.06);
+        }
+
+        .combatiente-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            padding: 0 14px 14px 14px;
+        }
+
+        .stat-clickable {
+            border: 2px solid var(--border-color);
+            background-color: var(--bg-color);
+            border-radius: var(--border-radius);
+            padding: 8px 4px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: bold;
+            color: var(--text-color);
+            transition: all 0.2s ease;
+        }
+
+        .stat-clickable:hover {
+            border-color: var(--accent-color);
+            transform: translateY(-1px);
+        }
+
+        .stat-clickable.stat-no-click {
+            cursor: default;
+        }
+
+        .stat-clickable.stat-no-click:hover {
+            border-color: var(--border-color);
+            transform: none;
+        }
+
+        .stat-clickable .stat-label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: normal;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+        }
+
+        /* Marca chica al lado de Vida/CA cuando hay un bono TEMPORAL de combate activo (ver
+           "Bonos temporales de combate" en combate.js) — para notar de un vistazo que ese número
+           no es el de la ficha real, sin tener que abrir el modal. */
+        .stat-bono {
+            font-size: 0.7rem;
+            font-weight: normal;
+            color: var(--text-muted);
+        }
+
+        .combatiente-familiar {
+            margin-left: 22px;
+            border-style: dashed;
+            opacity: 0.92;
+        }
+
+        .combatiente-familiar .combatiente-icono { font-size: 1.15rem; }
+
+        /* ===== Modal de detalle (mods / salvaciones / ranuras / habilidades) ===== */
+        #detalle-modal .modal-content {
+            max-width: 640px;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #detalle-modal-body {
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .expand-titulo {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            font-weight: bold;
+            margin: 10px 0 6px 0;
+        }
+
+        .expand-titulo:first-child { margin-top: 0; }
+
+        .expand-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+            gap: 6px;
+        }
+
+        .expand-stat {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 6px 4px;
+            text-align: center;
+        }
+
+        .expand-stat.proficiente {
+            border-color: var(--accent-color);
+            box-shadow: inset 0 0 0 1px var(--accent-color);
+        }
+
+        .expand-stat .es-nombre {
+            display: block;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+
+        .expand-stat .es-valor {
+            display: block;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .expand-ataque {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 8px 10px;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+        }
+
+        .ranura-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 0;
+        }
+
+        .ranura-row .ranura-nivel {
+            flex: 1;
+            font-size: 0.9rem;
+        }
+
+        .ranura-row button {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+        }
+
+        .ranura-row .ranura-mas { background-color: var(--verde-fill); }
+        .ranura-row .ranura-menos { background-color: var(--rojo-fill); }
+
+        .ranura-row .ranura-cantidad {
+            min-width: 40px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .sin-datos {
+            color: var(--text-muted);
+            font-style: italic;
+            font-size: 0.9rem;
+        }
+
+        .btn-salir-modal {
+            width: 100%;
+            margin-top: 14px;
+            padding: 10px;
+            border: none;
+            border-radius: var(--border-radius);
+            background-color: var(--accent-color);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* ===== Modal de selección de personajes / enemigo manual ===== */
+        .form-modal label {
+            display: block;
+            font-weight: bold;
+            font-size: 0.85rem;
+            margin: 12px 0 4px 0;
+        }
+
+        .form-modal input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px 10px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-size: 1rem;
+        }
+
+        .lista-checks label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: normal;
+            padding: 10px 12px;
+            margin-bottom: 6px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            background-color: var(--bg-color);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .lista-checks label:last-child { margin-bottom: 0; }
+
+        .lista-checks label:hover { border-color: var(--accent-color); }
+
+        .lista-checks label:has(input:checked) {
+            border-color: var(--accent-color);
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .lista-checks label:has(input:disabled) {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .lista-checks input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+            accent-color: var(--accent-color);
+            cursor: pointer;
+        }
+
+        .form-modal .modal-acciones {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .form-modal .modal-acciones.una-columna {
+            grid-template-columns: 1fr;
+        }
+
+        .form-modal .modal-acciones button {
+            padding: 10px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+        }
+
+        .btn-cancelar { background-color: var(--text-muted); }
+        .btn-confirmar { background-color: var(--accent-color); }
+        .btn-peligro { background-color: var(--rojo-fill); }
+
+        .volver-link {
+            display: block;
+            text-align: center;
+            margin-top: 24px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .volver-link:hover { color: var(--accent-color); }
+
+        /* Las etiquetas "Daño"/"Curación" del modal de Vida son texto suelto con color fijo
+           inline (ver más abajo en el <body>) — se resuelven con las mismas variables que el
+           resto de la app en vez de un hex fijo, así no hace falta un override aparte por tema. */
+        label[style^="color: #c62828"] { color: var(--rojo-fill) !important; }
+        label[style^="color: #2e7d32"] { color: var(--verde-fill) !important; }
+        /* ===== Tildes de carpeta en "Agregar personaje existente" ===== */
+        .checks-carpetas {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 18px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            border: 1px dashed var(--border-color);
+            border-radius: var(--border-radius);
+        }
+        .checks-carpetas .check-carpeta {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .checks-carpetas .check-carpeta input { width: auto; margin: 0; }
+        .check-carpeta-ruta {
+            font-weight: normal;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        .lista-checks-titulo {
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--accent-color);
+            margin: 10px 0 4px 0;
+        }
+    </style>
+</head>
+<body>
+    <button type="button" id="btn-tema" class="btn-tema" title="Cambiar tema">🌙</button>
+    <script>
+        // Toggle de tema claro/oscuro (mismo patrón en todas las páginas de la app).
+        (function () {
+            var btn = document.getElementById('btn-tema');
+            function actualizarIconoTema() {
+                var oscuro = document.documentElement.getAttribute('data-theme') === 'dark';
+                btn.textContent = oscuro ? '☀️' : '🌙';
+                btn.title = oscuro ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro';
+            }
+            actualizarIconoTema();
+            btn.addEventListener('click', function () {
+                var oscuro = document.documentElement.getAttribute('data-theme') === 'dark';
+                if (oscuro) {
+                    document.documentElement.removeAttribute('data-theme');
+                    localStorage.setItem('tema', 'claro');
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    localStorage.setItem('tema', 'oscuro');
+                }
+                actualizarIconoTema();
+            });
+        })();
+    </script>
+    <div class="combate-container">
+        <a href="extras.html" class="volver-link" style="margin-top: 0; margin-bottom: 4px;">← Volver a Extras</a>
+        <a href="index.html" class="volver-link" style="margin-top: 0; margin-bottom: 10px;">← Volver al menú principal</a>
+        <div class="combate-header">
+            <h1>⚔️ Rastreador de Combate</h1>
+            <p style="color: var(--text-muted);">Se ordena solo por Iniciativa</p>
+        </div>
+
+        <div class="combate-layout">
+            <div class="combate-col-izq">
+                <div class="combate-toolbar">
+                    <button id="btn-agregar-personaje">➕ Personaje existente</button>
+                    <button id="btn-agregar-enemigo">➕ Enemigo existente</button>
+                    <button id="btn-descanso-corto-todos">🏕️ Descanso corto (TODOS)</button>
+                    <button id="btn-descanso-largo-todos">🛌 Descanso largo (TODOS)</button>
+                    <button id="btn-borrar-combate" class="btn-borrar">🗑️ Nuevo combate</button>
+                </div>
+
+                <div id="lista-combate"></div>
+            </div>
+
+            <div class="combate-col-der">
+                <div class="panel-lateral panel-turno">
+                    <div class="panel-titulo">🔄 Turno</div>
+                    <div id="ronda-numero">Ronda 1</div>
+                    <div id="turno-de">—</div>
+                    <button id="btn-siguiente-turno" class="btn-siguiente-turno">Siguiente turno →</button>
+                </div>
+
+                <div class="panel-lateral panel-historial">
+                    <div class="panel-titulo">📜 Historial de daño/cura</div>
+                    <div id="historial-lista" class="historial-lista"></div>
+                </div>
+
+                <div class="panel-lateral panel-bitacora">
+                    <div class="panel-titulo">📓 Bitácora de sesión</div>
+                    <textarea id="bitacora-texto" placeholder="Anotá acá lo que quieras: loot repartido, decisiones importantes, NPCs con los que hablaron, para qué sesión quedó pendiente algo..."></textarea>
+                    <div id="bitacora-guardado" class="bitacora-guardado"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Modal: agregar personaje existente ===== -->
+    <div id="modal-agregar-personaje" class="modal">
+        <div class="modal-content form-modal">
+            <span class="close-btn" data-close="modal-agregar-personaje" style="position:absolute; top:10px; right:15px; cursor:pointer; font-size:1.5rem; color: var(--text-muted);">&times;</span>
+            <h3 id="agregar-personaje-titulo" style="color: var(--accent-color); margin-top: 0;">Agregar personaje existente</h3>
+            <!-- Una tilde por carpeta de /personajes: la lista de abajo muestra los de las tildadas. -->
+            <div id="checks-carpetas" class="checks-carpetas"></div>
+            <div id="lista-checks-personajes" class="lista-checks"></div>
+            <div class="modal-acciones">
+                <button class="btn-cancelar" data-close="modal-agregar-personaje">Cancelar</button>
+                <button class="btn-confirmar" id="btn-confirmar-agregar-personajes">Agregar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Modal: agregar enemigo existente (creado antes en Enemigos) ===== -->
+    <div id="modal-agregar-enemigo" class="modal">
+        <div class="modal-content form-modal">
+            <span class="close-btn" data-close="modal-agregar-enemigo" style="position:absolute; top:10px; right:15px; cursor:pointer; font-size:1.5rem; color: var(--text-muted);">&times;</span>
+            <h3 style="color: var(--accent-color); margin-top: 0;">Agregar enemigo existente</h3>
+            <div id="lista-checks-enemigos" class="lista-checks"></div>
+            <div class="modal-acciones">
+                <button class="btn-cancelar" data-close="modal-agregar-enemigo">Cancelar</button>
+                <button class="btn-confirmar" id="btn-confirmar-agregar-enemigos">Agregar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Modal de Vida =====
+         El daño/cura se tipea y se aplica de una — así el historial de combate registra un
+         solo cambio neto (ej. "-16 HP") en vez de una entrada por cada click de +/-1 o +/-5. -->
+    <div id="hp-modal" class="modal">
+        <div class="modal-content form-modal">
+            <span class="close-btn" data-close="hp-modal" style="position:absolute; top:10px; right:15px; cursor:pointer; font-size:1.5rem; color: var(--text-muted);">&times;</span>
+            <h3 id="hp-modal-title" style="color: var(--accent-color); margin-top: 0; text-align:center;">Vida</h3>
+            <div id="hp-display" style="text-align: center; font-size: 2rem; font-weight: bold; margin: 15px 0; color: var(--accent-color);"></div>
+            <div id="hp-bar-container" style="background-color: #d7ccc8; border-radius: 10px; height: 20px; overflow: hidden; margin-bottom: 20px;">
+                <div id="hp-bar-fill" style="background-color: var(--vida-full-fill); height: 100%; transition: width 0.3s ease, background-color 0.3s ease;"></div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div>
+                    <label for="hp-input-danio" style="color: #c62828;">Daño</label>
+                    <input type="number" id="hp-input-danio" min="0" value="0">
+                </div>
+                <div>
+                    <label for="hp-input-cura" style="color: #2e7d32;">Curación</label>
+                    <input type="number" id="hp-input-cura" min="0" value="0">
+                </div>
+            </div>
+            <button type="button" id="hp-aplicar-btn" class="btn-confirmar" style="width: 100%; padding: 10px; border: none; border-radius: var(--border-radius); font-weight: bold; cursor: pointer; color: white; margin-top: 14px;">Aplicar</button>
+
+            <!-- Vida Máxima TEMPORAL: bono aparte del máximo real (Aid, un debuff, etc.) que se
+                 borra solo en cualquier descanso corto o largo — nunca toca la ficha permanente. -->
+            <div id="hp-max-temp-bloque" style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-color);">
+                <div style="font-size: 0.85rem; font-weight: bold; color: var(--accent-color); margin-bottom: 4px;">Vida Máxima temporal</div>
+                <div id="hp-max-bono-info" style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 8px;"></div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div>
+                        <label for="hp-max-input-sumar" style="color: #2e7d32;">Sumar</label>
+                        <input type="number" id="hp-max-input-sumar" min="0" value="0">
+                    </div>
+                    <div>
+                        <label for="hp-max-input-restar" style="color: #c62828;">Restar</label>
+                        <input type="number" id="hp-max-input-restar" min="0" value="0">
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin-top: 10px;">
+                    <button type="button" id="hp-max-aplicar-btn" class="hp-btn" style="background-color: var(--accent-color); color: white;">Aplicar</button>
+                    <button type="button" id="hp-quitar-bono" class="hp-btn" style="display:none;">Quitar bono</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Modal de CA ===== -->
+    <div id="ca-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" data-close="ca-modal" style="position:absolute; top:10px; right:15px; cursor:pointer; font-size:1.5rem; color: var(--text-muted);">&times;</span>
+            <h3 id="ca-modal-title" style="color: var(--accent-color); margin-top: 0; text-align:center;">Clase de Armadura</h3>
+            <div id="ca-display" style="text-align: center; font-size: 3rem; font-weight: bold; margin: 12px 0 4px 0; color: var(--accent-color);"></div>
+            <div id="ca-bono-info" style="text-align:center; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 16px;"></div>
+
+            <!-- CA TEMPORAL: mismo patrón que Vida Máxima temporal (Shield of Faith, un debuff de
+                 CA, etc.) — se borra sola en cualquier descanso, nunca toca la CA real guardada. -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div>
+                    <label for="ca-input-sumar" style="color: #2e7d32;">Sumar</label>
+                    <input type="number" id="ca-input-sumar" min="0" value="0">
+                </div>
+                <div>
+                    <label for="ca-input-restar" style="color: #c62828;">Restar</label>
+                    <input type="number" id="ca-input-restar" min="0" value="0">
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin-top: 10px; margin-bottom: 10px;">
+                <button type="button" id="ca-aplicar-btn" class="hp-btn" style="background-color: var(--accent-color); color: white;">Aplicar</button>
+                <button type="button" id="ca-quitar-bono" class="hp-btn" style="display:none;">Quitar bono</button>
+            </div>
+            <button id="ca-reset" class="hp-btn" style="width: 100%; background-color: var(--accent-color); color: white;">Restaurar valor original</button>
+        </div>
+    </div>
+
+    <!-- ===== Modal de Detalle: mods, salvaciones, ranuras, habilidades con usos =====
+         A propósito NO se cierra clickeando afuera (solo con X o "Salir"), para que un
+         misclick durante el combate no lo cierre por accidente. -->
+    <div id="detalle-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" data-close="detalle-modal" style="position:absolute; top:10px; right:15px; cursor:pointer; font-size:1.5rem; color: var(--text-muted);">&times;</span>
+            <h3 id="detalle-modal-title" style="color: var(--accent-color); margin-top: 0; text-align:center;">Detalle</h3>
+            <div id="detalle-modal-body"></div>
+            <button class="btn-salir-modal" data-close="detalle-modal">Salir</button>
+        </div>
+    </div>
+
+    <!-- ===== Modal de confirmación genérico (reemplaza confirm() nativo) =====
+         Mismo patrón que enemigo.js/enemigo.html: sin X, a propósito NO se cierra clickeando
+         afuera (solo con Sí/No), para que un misclick durante el combate no lo cierre por
+         accidente. -->
+    <div id="confirmar-modal" class="modal">
+        <div class="modal-content form-modal" style="text-align: center;">
+            <h3 style="color: var(--accent-color); margin-top: 0;">¿Estás seguro?</h3>
+            <p id="confirmar-mensaje" style="margin: 10px 0 20px 0; line-height: 1.5;"></p>
+            <div class="modal-acciones">
+                <button type="button" id="confirmar-no" class="btn-cancelar">No</button>
+                <button type="button" id="confirmar-si" class="btn-peligro">Sí, borrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Modal de aviso genérico (reemplaza alert() nativo) =====
+         Sin X, no se cierra clickeando afuera, un solo botón de cierre. -->
+    <div id="aviso-modal" class="modal">
+        <div class="modal-content form-modal" style="text-align: center;">
+            <h3 style="color: var(--accent-color); margin-top: 0;">Aviso</h3>
+            <p id="aviso-mensaje" style="margin: 10px 0 20px 0; line-height: 1.5;"></p>
+            <div class="modal-acciones una-columna">
+                <button type="button" class="btn-confirmar" id="aviso-cerrar">Entendido</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Modal de iniciativa (reemplaza prompt() nativo) =====
+         Sin X, no se cierra clickeando afuera (solo Omitir/Agregar). -->
+    <div id="iniciativa-modal" class="modal">
+        <div class="modal-content form-modal">
+            <h3 id="iniciativa-modal-title" style="color: var(--accent-color); margin-top: 0;">Iniciativa</h3>
+            <p id="iniciativa-modal-info" style="margin: 0 0 12px 0; color: var(--text-muted); line-height: 1.4;"></p>
+            <label for="iniciativa-input">Sumá tu tirada de d20, o el total que quieras agregar</label>
+            <input type="number" id="iniciativa-input" value="0">
+            <div class="modal-acciones">
+                <button type="button" class="btn-cancelar" id="iniciativa-omitir">Omitir</button>
+                <button type="button" class="btn-confirmar" id="iniciativa-agregar">Agregar</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="combate.js"></script>
+</body>
+</html>

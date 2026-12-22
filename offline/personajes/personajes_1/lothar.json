@@ -1,0 +1,342 @@
+{
+  "personaje": {
+    "nombre": "Lothar",
+    "clase": "Guerrero",
+    "raza": "Humano",
+    "tamano": "estandar",
+    "stats": {
+      "STR": 16,
+      "DEX": 16,
+      "CON": 16,
+      "INT": 9,
+      "WIS": 9,
+      "CHA": 9
+    }
+  },
+  "improvements": {
+    "race": [
+      {
+        "atributo": "STR",
+        "valor": 0,
+        "motivo": "Humano"
+      }
+    ],
+    "feats": [
+      {
+        "nivel": 1,
+        "nombre": "Great Weapon Master",
+        "atributos": {
+          "STR": 0
+        }
+      }
+    ],
+    "asi": [
+      {
+        "nivel": 4,
+        "atributos": {
+          "STR": 2
+        }
+      }
+    ]
+  },
+  "vidaFormula": {
+    "tiradas": [
+      6,
+      6,
+      6,
+      6,
+      6,
+      6
+    ]
+  },
+  "estadisticas": [
+    {
+      "nombre": "Vida",
+      "valor": "auto"
+    },
+    {
+      "nombre": "Nivel",
+      "valor": "7"
+    },
+    {
+      "nombre": "CA",
+      "valor": "auto"
+    },
+    {
+      "nombre": "Iniciativa",
+      "valor": "auto"
+    },
+    {
+      "nombre": "Velocidad",
+      "valor": "30ft"
+    },
+    {
+      "nombre": "Percepción P.",
+      "valor": "11"
+    },
+    {
+      "nombre": "Proficiencia",
+      "valor": "auto"
+    },
+    {
+      "nombre": "Hit Dice",
+      "valor": "auto"
+    }
+  ],
+  "habilidades": [
+    {
+      "nombre": "Acrobacias",
+      "proficiente": false
+    },
+    {
+      "nombre": "Atletismo",
+      "proficiente": true
+    },
+    {
+      "nombre": "Conoc. Arcano",
+      "proficiente": false
+    },
+    {
+      "nombre": "Engaño",
+      "proficiente": false
+    },
+    {
+      "nombre": "Historia",
+      "proficiente": true
+    },
+    {
+      "nombre": "Interpretación",
+      "proficiente": false
+    },
+    {
+      "nombre": "Intimidación",
+      "proficiente": true
+    },
+    {
+      "nombre": "Investigación",
+      "proficiente": false
+    },
+    {
+      "nombre": "Juego de manos",
+      "proficiente": false
+    },
+    {
+      "nombre": "Medicina",
+      "proficiente": false
+    },
+    {
+      "nombre": "Naturaleza",
+      "proficiente": false
+    },
+    {
+      "nombre": "Percepción",
+      "proficiente": false
+    },
+    {
+      "nombre": "Persuasión",
+      "proficiente": true
+    },
+    {
+      "nombre": "Perspicacia",
+      "proficiente": false
+    },
+    {
+      "nombre": "Religión",
+      "proficiente": false
+    },
+    {
+      "nombre": "Sigilo",
+      "proficiente": false
+    },
+    {
+      "nombre": "Supervivencia",
+      "proficiente": false
+    },
+    {
+      "nombre": "Trato animal",
+      "proficiente": false
+    }
+  ],
+  "background": {
+    "nombre": "Soldier",
+    "habilidades": [
+      {
+        "nombre": "Military Rank",
+        "desc": "Tenés un rango militar de tu carrera como soldado. Otros soldados leales a tu antigua organización militar te reconocen como autoridad y te respetan acorde a tu rango. Podés ejercer influencia sobre soldados de menor rango y, generalmente, podés acceder a campamentos y fortalezas militares amigas. Además, tu reputación te facilita conseguir suministros básicos, refugio temporal y comida en zonas controladas por tu antigua facción."
+      }
+    ]
+  },
+  "rasgos": [
+    {
+      "nombre": "Fighting Style: Great Weapon Fighting",
+      "desc": "Cuando tirás 1 o 2 en un dado de daño con un arma melee empuñada a dos manos, podés re-tirarlo. Debés quedarte con el segundo resultado, aunque sea peor. Aplica solo a armas a 2 manos o versátiles empuñadas a 2 manos.",
+      "disparadores": {
+        "arma": {
+          "manos": 2,
+          "tipo": "melee"
+        }
+      }
+    },
+    {
+      "nombre": "Extra Attack",
+      "desc": "Cuando tomás la acción de Atacar, podés hacer 2 ataques en lugar de 1. El primer golpe con un arma gasta tu Acción; el segundo sale automáticamente sin volver a gastarla."
+    },
+    {
+      "nombre": "Improved Critical",
+      "desc": "Hacés golpe crítico con tiradas de ataque de 19 o 20 en el d20 (en vez de solo 20).",
+      "disparadores": {
+        "arma": true
+      }
+    },
+    {
+      "nombre": "Remarkable Athlete",
+      "desc": "Sumás +2 a las pruebas de Fuerza, Destreza o Constitución en las que no apliques tu bonificador de competencia. Además, tu distancia de salto en carrera aumenta en 4 ft. También tirás con VENTAJA (2 dados, quedate con el más alto) en tiradas de iniciativa. Si das un golpe crítico, podés moverte hasta la mitad de tu velocidad sin provocar ataques de oportunidad.",
+      "disparadores": {
+        "arma": true
+      }
+    },
+    {
+      "nombre": "Tactical Shift",
+      "desc": "Cuando usás Second Wind, podés moverte hasta la mitad de tu velocidad sin provocar ataques de oportunidad.",
+      "disparadores": {
+        "habilidad": "Second Wind"
+      }
+    },
+    {
+      "nombre": "Weapon Mastery",
+      "desc": "Ganaste maestría con ciertos tipos de arma. Cuando atacás con un arma para la que tenés maestría, además de su daño normal aplicás la propiedad especial de esa arma (Cleave, Graze, Sap, Slow, etc).<br><br>Fijate el detalle de cada arma para ver cuál le toca y qué hace exactamente."
+    }
+  ],
+  "habilidadesUso": [
+    {
+      "nombre": "Second Wind",
+      "usos": "2/2",
+      "recupera": "corto",
+      "recuperaCortoCantidad": 1,
+      "accion": "Acción Bonus",
+      "distancia": "Propio",
+      "desc": "Tenés 2 usos. Cada descanso corto recuperás 1 uso (0/2→1/2, o 1/2→2/2). En descanso largo recuperás los 2. Como Acción Bonus, recuperás HP igual a 1d10 + tu nivel de Guerrero.",
+      "efectos": [
+        {
+          "tipo": "notificacionYAbreVida",
+          "descripcion": "Second Wind",
+          "mensaje": "Tirá <strong>1d10 + {nivelPersonaje}</strong> y curate ese total. Al cerrar este modal se abre el de vida para que apliques la curación manualmente."
+        }
+      ]
+    },
+    {
+      "nombre": "Segunda Oportunidad (gasta Second Wind)",
+      "consumeUsoDe": "Second Wind",
+      "accion": "Reacción",
+      "desc": "Cuando fallás una prueba de habilidad, podés gastar un uso de Second Wind para sumar 1d10 al resultado."
+    },
+    {
+      "nombre": "Action Surge",
+      "usos": "1/1",
+      "recupera": "corto",
+      "accion": "Especial",
+      "distancia": "Propio",
+      "desc": "Una vez por descanso corto, en tu turno podés tomar una acción adicional además de tu acción normal. Tu Acción se restaurá automáticamente al usarlo. Cuando intentes terminar el turno, te aparecerá un recordatorio.",
+      "efectos": [
+        {
+          "tipo": "activarActionSurge",
+          "descripcion": "Action Surge",
+          "mensaje": "Tu Acción fue <strong>restaurada</strong>. Podés hacer otra acción este mismo turno. Al terminar el turno aparecerá un modal de confirmación."
+        }
+      ]
+    }
+  ],
+  "equipo": [
+    {
+      "nombre": "Armadura de placas (Plate Armor)",
+      "esArmadura": true,
+      "tipoArmadura": "pesada",
+      "armaduraBase": 18,
+      "manos": 0,
+      "peso": 65,
+      "valor": 1500,
+      "desc": "Armadura pesada. CA: 18."
+    },
+    {
+      "nombre": "Capa de protección (Cloak of Protection)",
+      "equipable": true,
+      "manos": 0,
+      "peso": 1,
+      "valor": 2000,
+      "magico": true,
+      "desc": "Capa mágica. Mientras esté equipada otorga +1 a la Clase de Armadura y +1 a todas las tiradas de salvación.",
+      "efectos": [
+        {
+          "tipo": "CA",
+          "valor": 1
+        },
+        {
+          "tipo": "salvaciones",
+          "valor": 1
+        }
+      ]
+    },
+    {
+      "nombre": "Botas de zancada y salto (Boots of Striding and Springing)",
+      "equipable": true,
+      "manos": 0,
+      "peso": 5,
+      "valor": 500,
+      "magico": true,
+      "desc": "Mientras uses estas botas, tu velocidad no puede reducirse excepto si estás sobrecargado. Además, tu distancia de salto largo y salto alto se triplica."
+    },
+    {
+      "nombre": "Espada Larga (Greatsword) +2",
+      "dano": "2d6+2",
+      "tipoDano": "cortante",
+      "tipo": "melee",
+      "manos": 2,
+      "peso": 6,
+      "valor": 4000,
+      "accion": "Acción",
+      "distancia": "Melee 5 ft",
+      "maestriaArma": "Graze",
+      "desc": "Espada pesada mágica a dos manos, arma pesada. 2d6+STR cortante. +1 a las tiradas de ataque y +1 al daño. Cuenta como arma mágica para superar resistencias e inmunidades.",
+      "efectos": [
+        {
+          "tipo": "bonoAtaqueMelee",
+          "valor": 2
+        }
+      ]
+    },
+    {
+      "nombre": "Arco Largo (Longbow) +1",
+      "dano": "1d8",
+      "tipoDano": "perforante",
+      "tipo": "ranged",
+      "manos": 2,
+      "peso": 2,
+      "valor": 1000,
+      "accion": "Acción",
+      "distancia": "150/600 ft",
+      "magico": true,
+      "maestriaArma": "Slow",
+      "bonoAtaque": 1,
+      "bonoDano": 1,
+      "desc": "Arco largo mágico. +1 a las tiradas de ataque y +1 al daño. Cuenta como arma mágica para superar resistencias e inmunidades."
+    }
+  ],
+  "hechizos": {
+    "ranuras": [],
+    "lista": []
+  },
+  "inventario": [
+    {
+      "nombre": "Leña",
+      "peso": 1,
+      "cantidad": 2,
+      "desc": "Trozo de madera para hacer fuego. Cada pedazo dura aproximadamente 1 hora encendido."
+    },
+    {
+      "nombre": "Oro",
+      "peso": 0.02,
+      "cantidad": 150,
+      "desc": "Piezas de Oro."
+    }
+  ]
+}

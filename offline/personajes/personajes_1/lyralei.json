@@ -1,0 +1,481 @@
+{
+  "personaje": {
+    "nombre": "Lyralei",
+    "clase": "Pícara",
+    "raza": "Wood Elf",
+    "tamano": "estandar",
+    "stats": {
+      "STR": 8,
+      "DEX": 15,
+      "CON": 14,
+      "INT": 14,
+      "WIS": 10,
+      "CHA": 10
+    }
+  },
+  "improvements": {
+    "race": [
+      {
+        "atributo": "DEX",
+        "valor": 2,
+        "motivo": "Wood Elf"
+      },
+      {
+        "atributo": "WIS",
+        "valor": 1,
+        "motivo": "Wood Elf"
+      }
+    ],
+    "feats": [],
+    "asi": [
+      {
+        "nivel": 4,
+        "atributos": {
+          "DEX": 2
+        }
+      },
+      {
+        "nivel": 8,
+        "atributos": {
+          "DEX": 1,
+          "WIS": 1
+        }
+      }
+    ]
+  },
+  "vidaFormula": {
+    "tiradas": [
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5
+    ]
+  },
+  "estadisticas": [
+    {
+      "nombre": "Vida",
+      "valor": "auto"
+    },
+    {
+      "nombre": "Nivel",
+      "valor": "8"
+    },
+    {
+      "nombre": "CA",
+      "valor": "auto"
+    },
+    {
+      "nombre": "Iniciativa",
+      "valor": "auto"
+    },
+    {
+      "nombre": "Velocidad",
+      "valor": "35ft"
+    },
+    {
+      "nombre": "Percepción P.",
+      "valor": "14"
+    },
+    {
+      "nombre": "Proficiencia",
+      "valor": "auto"
+    },
+    {
+      "nombre": "Hit Dice",
+      "valor": "auto"
+    }
+  ],
+  "habilidades": [
+    {
+      "nombre": "Acrobacias",
+      "proficiente": false
+    },
+    {
+      "nombre": "Atletismo",
+      "proficiente": false
+    },
+    {
+      "nombre": "Conoc. Arcano",
+      "proficiente": true
+    },
+    {
+      "nombre": "Engaño",
+      "proficiente": true,
+      "experto": true
+    },
+    {
+      "nombre": "Historia",
+      "proficiente": true
+    },
+    {
+      "nombre": "Interpretación",
+      "proficiente": false
+    },
+    {
+      "nombre": "Intimidación",
+      "proficiente": false
+    },
+    {
+      "nombre": "Investigación",
+      "proficiente": true,
+      "experto": true
+    },
+    {
+      "nombre": "Juego de manos",
+      "proficiente": true,
+      "experto": true
+    },
+    {
+      "nombre": "Medicina",
+      "proficiente": false
+    },
+    {
+      "nombre": "Naturaleza",
+      "proficiente": false
+    },
+    {
+      "nombre": "Percepción",
+      "proficiente": true
+    },
+    {
+      "nombre": "Persuasión",
+      "proficiente": false
+    },
+    {
+      "nombre": "Perspicacia",
+      "proficiente": false
+    },
+    {
+      "nombre": "Religión",
+      "proficiente": false
+    },
+    {
+      "nombre": "Sigilo",
+      "proficiente": true,
+      "experto": true
+    },
+    {
+      "nombre": "Supervivencia",
+      "proficiente": false
+    },
+    {
+      "nombre": "Trato animal",
+      "proficiente": false
+    }
+  ],
+  "background": {
+    "nombre": "Sage",
+    "habilidades": [
+      {
+        "nombre": "Researcher",
+        "desc": "Cuando intentás aprender o recordar un dato puntual, si no lo sabés, generalmente sabés dónde y de quién podrías obtenerlo: una biblioteca, un sabio, un erudito, un templo o un texto antiguo. Esta información puede requerir viaje, gastos o favores."
+      }
+    ]
+  },
+  "rasgos": [
+    {
+      "nombre": "Darkvision",
+      "desc": "Visión en la oscuridad hasta 60 ft (en blanco y negro)."
+    },
+    {
+      "nombre": "Fey Ancestry",
+      "desc": "Tenés Ventaja en salvaciones contra quedar Hechizada, y la magia no puede dormirte."
+    },
+    {
+      "nombre": "Trance",
+      "desc": "No necesitás dormir. En cambio, entrás en un trance meditativo profundo durante 4 horas al día (en vez de dormir 8 horas)."
+    },
+    {
+      "nombre": "Elf Weapon Training",
+      "desc": "Tenés competencia con espadas largas, espadas cortas, arcos cortos y arcos largos."
+    },
+    {
+      "nombre": "Mask of the Wild",
+      "desc": "Podés intentar Esconderte incluso cuando estás solo ligeramente oculta por follaje, lluvia intensa, niebla, nieve cayendo u otro fenómeno natural."
+    },
+    {
+      "nombre": "Keen Senses",
+      "desc": "Tenés competencia en Percepción (ya reflejado en Habilidades)."
+    },
+    {
+      "nombre": "Fleet of Foot",
+      "desc": "Tu velocidad base de caminar es 35 ft en vez de 30 ft (ya reflejado en Velocidad)."
+    },
+    {
+      "nombre": "Thieves' Cant",
+      "desc": "Conocés la Jerga de Ladrones: una mezcla secreta de dialecto, jerga y señas que te permite ocultar mensajes en una conversación normal. Solo otra criatura que también la conozca nota el mensaje oculto; para cualquier otro oyente, suena a charla común."
+    },
+    {
+      "nombre": "Sneak Attack",
+      "desc": "Revisar la sección de Características Activas."
+    },
+    {
+      "nombre": "Cunning Action",
+      "desc": "Revisar la sección de Características Activas."
+    },
+    {
+      "nombre": "Roguish Archetype: Arcane Trickster",
+      "desc": "Combinás el sigilo de la pícara con trucos de magia arcana. Ganás lanzamiento de conjuros (lista de Mago, mayormente Encantamiento e Ilusión) y la habilidad Mage Hand Legerdemain."
+    },
+    {
+      "nombre": "Mage Hand Legerdemain",
+      "desc": "Revisar la sección de Características Activas."
+    },
+    {
+      "nombre": "Uncanny Dodge",
+      "desc": "Revisar la sección de Características Activas."
+    },
+    {
+      "nombre": "Expertise",
+      "desc": "Duplicás tu bonificador de competencia en Sigilo, Juego de Manos, Investigación y Engaño (ya reflejado en sus valores)."
+    },
+    {
+      "nombre": "Evasion",
+      "desc": "Cuando hacés una tirada de salvación de Destreza contra un efecto que normalmente te haría la mitad de daño si fallás (ej: Fireball), en cambio no recibís nada de daño si pasás la salvación, y solo la mitad si fallás."
+    },
+    {
+      "nombre": "Competencia: Herramientas de Ladrón",
+      "desc": "Tenés competencia con las Herramientas de Ladrón (Thieves' Tools): podés usarlas para forzar cerraduras y desarmar trampas."
+    },
+    {
+      "nombre": "Weapon Mastery",
+      "desc": "Podés usar las propiedades de maestría de dos tipos de armas a tu elección: armas simples, o armas marciales con la propiedad Finesse o Liviana.\nAl terminar un Descanso Largo, podés cambiar uno de esos tipos de arma por otro que cumpla los requisitos."
+    }
+  ],
+  "habilidadesUso": [
+    {
+      "nombre": "Sneak Attack",
+      "dano": "4d6",
+      "accion": "Sin acción (parte de un ataque)",
+      "desc": "Una vez por turno, sumás 4d6 de daño extra a UN ataque que hagas con un arma finesse o a distancia, si tenés Ventaja en la tirada de ataque, o si un aliado está a 5 ft del objetivo (y vos no tenés Desventaja en el ataque). No se puede usar más de una vez por turno."
+    },
+    {
+      "nombre": "Cunning Action",
+      "accion": "Acción Bonus",
+      "distancia": "Propio",
+      "desc": "Como Acción Bonus en cada uno de tus turnos, podés Correr (Dash), Desengancharte (Disengage) o Esconderte (Hide)."
+    },
+    {
+      "nombre": "Uncanny Dodge",
+      "accion": "Reacción",
+      "desc": "Cuando un atacante que podés ver te golpea con un ataque, podés usar tu Reacción para reducir el daño recibido a la mitad."
+    },
+    {
+      "nombre": "Mage Hand Legerdemain",
+      "requisito": "Mage Hand cantrip",
+      "accion": "Acción Bonus (para controlar la mano)",
+      "distancia": "30 ft",
+      "desc": "Cuando lanzás Mage Hand, podés hacer la mano invisible y usarla para Juego de Manos a distancia: guardar o sacar un objeto de un contenedor o de encima de una criatura, abrir/cerrar puertas y contenedores no cerrados con llave, esconder un objeto en un contenedor, o usar Herramientas de Ladrón para forzar cerraduras o desarmar trampas a distancia. Como Acción Bonus mientras la mano esté a 5 ft tuyo, podés hacer que repita una de estas acciones.",
+      "disparadores": {
+        "hechizo": "Mage Hand"
+      }
+    }
+  ],
+  "equipo": [
+    {
+      "nombre": "Cuero Tachonado +1 (Studded Leather)",
+      "imagen": "Studded_Leather.png",
+      "esArmadura": true,
+      "tipoArmadura": "ligera",
+      "armaduraBase": 13,
+      "manos": 0,
+      "peso": 13,
+      "valor": 1000,
+      "magico": true,
+      "desc": "Armadura ligera mágica. CA: 13 + Modificador de Destreza."
+    },
+    {
+      "nombre": "Estoque +1 (Rapier)",
+      "imagen": "Rapier.png",
+      "dano": "1d8",
+      "tipoDano": "perforante",
+      "tipo": "finesse",
+      "manos": 1,
+      "peso": 2,
+      "valor": 1000,
+      "accion": "Acción",
+      "distancia": "Melee 5 ft",
+      "magico": true,
+      "bonoAtaque": 1,
+      "bonoDano": 1,
+      "desc": "Estoque mágico. Finesse, a una mano. +1 a las tiradas de ataque y al daño. Cuenta como arma mágica para superar resistencias e inmunidades. Válido para Sneak Attack.",
+      "maestriaArma": "Vex"
+    },
+    {
+      "nombre": "Ballesta de Mano +1 (Hand Crossbow)",
+      "imagen": "Crossbow.png",
+      "dano": "1d6",
+      "tipoDano": "perforante",
+      "tipo": "finesse",
+      "manos": 1,
+      "peso": 3,
+      "valor": 1000,
+      "accion": "Acción",
+      "distancia": "30/120 ft",
+      "magico": true,
+      "bonoAtaque": 1,
+      "bonoDano": 1,
+      "desc": "Ballesta de mano mágica. Ligera, a una mano. Propiedades: Recarga, Munición. +1 a las tiradas de ataque y al daño. Cuenta como arma mágica para superar resistencias e inmunidades. Válido para Sneak Attack.",
+      "maestriaArma": "Vex"
+    },
+    {
+      "nombre": "Capa de protección (Cloak of Protection)",
+      "imagen": "Cloak.png",
+      "equipable": true,
+      "manos": 0,
+      "peso": 1,
+      "valor": 2000,
+      "magico": true,
+      "desc": "Capa mágica. Mientras esté equipada otorga +1 a la Clase de Armadura y +1 a todas las tiradas de salvación.",
+      "efectos": [
+        {
+          "tipo": "CA",
+          "valor": 1
+        },
+        {
+          "tipo": "salvaciones",
+          "valor": 1
+        }
+      ]
+    },
+    {
+      "nombre": "Botas de Elfo (Boots of Elvenkind)",
+      "imagen": "Boots.png",
+      "equipable": true,
+      "manos": 0,
+      "peso": 1,
+      "valor": 250,
+      "magico": true,
+      "desc": "Botas mágicas. Tus pasos no producen sonido. Las criaturas tienen desventaja en pruebas para escucharte cuando te movés."
+    }
+  ],
+  "hechizos": {
+    "ranuras": [
+      {
+        "nivel": "Nivel 1",
+        "cantidad": "4",
+        "recupera": "largo"
+      },
+      {
+        "nivel": "Nivel 2",
+        "cantidad": "2",
+        "recupera": "largo"
+      }
+    ],
+    "lista": [
+      {
+        "nivel": "CANTRIPS",
+        "nombre": "Mage Hand",
+        "accion": "Acción",
+        "distancia": "30 ft",
+        "duracion": "1 minuto",
+        "desc": "Creás una mano espectral que puede manipular objetos livianos (hasta 10 lb) a distancia. Con Mage Hand Legerdemain, además podés usarla para trucos de ladrona (ver Habilidades de Uso)."
+      },
+      {
+        "nivel": "CANTRIPS",
+        "nombre": "Minor Illusion",
+        "accion": "Acción",
+        "distancia": "30 ft",
+        "duracion": "1 minuto",
+        "desc": "Creás un sonido o una imagen ilusoria de un objeto dentro del rango. La ilusión cabe en un cubo de 5 ft. Una criatura puede usar Acción para examinarla con tirada de Investigación contra tu Spell Save DC para descubrirla."
+      },
+      {
+        "nivel": "CANTRIPS",
+        "nombre": "Prestidigitation",
+        "accion": "Acción",
+        "distancia": "10 ft",
+        "duracion": "Hasta 1 hora",
+        "desc": "Truco de magia menor. Podés crear efectos como: encender o apagar una vela, limpiar/ensuciar un objeto, calentar/enfriar comida, hacer aparecer una marca o símbolo en una superficie, crear un objeto trivial no funcional, o producir un sonido o luz inofensiva."
+      },
+      {
+        "nivel": "NIVEL 1",
+        "nombre": "Detect Magic",
+        "accion": "Acción (Ritual)",
+        "distancia": "Propio (30 ft)",
+        "duracion": "Concentración, 10 minutos",
+        "desc": "Sentís la presencia de magia a 30 ft. Si sentís magia así, podés usar tu acción para ver un tenue aura alrededor de cualquier criatura u objeto visible que la porte, y aprender su escuela de magia si la hay."
+      },
+      {
+        "nivel": "NIVEL 1",
+        "nombre": "Find Familiar",
+        "accion": "Acción",
+        "distancia": "10 ft",
+        "duracion": "Permanente",
+        "desc": "Invocás un familiar (forma de animal pequeño). Es leal y te asiste. Podés ver/oír a través de él, comunicarte telepáticamente a 100 ft, y darle órdenes. Si llega a 0 HP desaparece y podés re-invocarlo con otra ceremonia. Cast time: 1 hora.",
+        "familiar": {
+          "_nota": "Forma elegida sin especificar (SRD permite: murciélago, gato, cangrejo, rana, halcón, lagartija, pulpo, búho, serpiente venenosa, pez, rata, cuervo, caballito de mar, araña o comadreja). Puse Gato de placeholder: ajustá nombre/emoji/CA/vida si eligió otra forma.",
+          "id": "familiar-lyralei",
+          "nombre": "Gato",
+          "tipo": "Familiar",
+          "emoji": "🐈",
+          "vidaMaxima": 1,
+          "ca": 12,
+          "mod": "DEX +2",
+          "notas": "Un familiar NO puede atacar (regla oficial). Puede usar su Reacción para entregar hechizos de toque a 100ft de vos, prestarte sus sentidos (acción: ver/oír a través de él hasta tu próximo turno), y espiar. No escala con tu nivel de personaje.",
+          "ataques": []
+        }
+      },
+      {
+        "nivel": "NIVEL 1",
+        "nombre": "Disguise Self",
+        "accion": "Acción",
+        "distancia": "Propio",
+        "duracion": "1 hora",
+        "desc": "Cambiás tu apariencia (altura ±1 ft, contextura, rasgos faciales, voz, ropa) durante la duración. Podés inspeccionar la ilusión al tocarla; otros pueden ver a través de ella usando su Acción y una tirada de Investigación contra tu CD de conjuro."
+      },
+      {
+        "nivel": "NIVEL 1",
+        "nombre": "Silent Image",
+        "accion": "Acción",
+        "distancia": "60 ft",
+        "duracion": "Concentración, 10 minutos",
+        "desc": "Creás una imagen visual silenciosa de un objeto, criatura o fenómeno del tamaño de un cubo de 15 ft, que dura mientras mantengas concentración. Podés usar tu Acción para desplazarla dentro del rango. No produce sonido, olor ni otros efectos sensoriales; una criatura puede usar su Acción para investigarla contra tu CD de conjuro y darse cuenta de que es falsa."
+      },
+      {
+        "nivel": "NIVEL 2",
+        "nombre": "Invisibility",
+        "accion": "Acción",
+        "distancia": "Toque",
+        "duracion": "Concentración, 1 hora",
+        "desc": "Una criatura se vuelve invisible hasta que ataque, lance un hechizo o termine el efecto."
+      },
+      {
+        "nivel": "NIVEL 2",
+        "nombre": "Suggestion",
+        "accion": "Acción",
+        "distancia": "30 ft",
+        "duracion": "Concentración, 8 horas",
+        "desc": "Sugerís un curso de acción (en una frase corta) a una criatura que pueda oírte y entenderte. Salvación de WIS o queda obligada a seguir la sugerencia si suena razonable, mientras dure o hasta que se cumpla."
+      }
+    ]
+  },
+  "inventario": [
+    {
+      "nombre": "Oro",
+      "peso": 0.02,
+      "cantidad": 0,
+      "desc": "Piezas de Oro."
+    },
+    {
+      "nombre": "Herramientas de Ladrón (Thieves' Tools)",
+      "peso": 1,
+      "cantidad": 1,
+      "desc": "Set de ganzúas y herramientas para forzar cerraduras y desarmar trampas. Sos competente con ellas."
+    },
+    {
+      "nombre": "Foco Arcano",
+      "peso": 1,
+      "cantidad": 1,
+      "desc": "Cristal, varita o bastón usado como foco para canalizar tus hechizos de Arcane Trickster."
+    },
+    {
+      "nombre": "Carta de un colega fallecido",
+      "peso": 0,
+      "cantidad": 1,
+      "desc": "Carta de un colega ya fallecido, planteando una pregunta que todavía no pudiste responder. Parte del trasfondo Sage."
+    }
+  ]
+}

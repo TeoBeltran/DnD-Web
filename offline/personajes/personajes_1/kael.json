@@ -1,0 +1,461 @@
+{
+  "personaje": {
+    "nombre": "Kael Ardent",
+    "clase": "Monje",
+    "raza": "Human/Damaran",
+    "tamano": "estandar",
+    "stats": {
+      "STR": 8,
+      "DEX": 15,
+      "CON": 15,
+      "INT": 8,
+      "WIS": 15,
+      "CHA": 8
+    }
+  },
+  "improvements": {
+    "race": [
+      {
+        "atributo": "DEX",
+        "valor": 1,
+        "motivo": "Variant Human"
+      },
+      {
+        "atributo": "WIS",
+        "valor": 1,
+        "motivo": "Variant Human"
+      }
+    ],
+    "feats": [
+      {
+        "nivel": 1,
+        "nombre": "Mobile",
+        "atributos": {}
+      }
+    ],
+    "asi": [
+      {
+        "nivel": 4,
+        "atributos": {
+          "DEX": 2
+        }
+      },
+      {
+        "nivel": 8,
+        "atributos": {
+          "DEX": 2
+        }
+      }
+    ]
+  },
+  "vidaFormula": {
+    "tiradas": [5, 5, 5, 5, 5, 5, 5]
+  },
+  "estadisticas": [
+    {
+      "nombre": "Vida",
+      "valor": "auto"
+    },
+    {
+      "nombre": "Nivel",
+      "valor": "8"
+    },
+    {
+      "nombre": "CA",
+      "valor": "auto"
+    },
+    {
+      "nombre": "Iniciativa",
+      "valor": "auto"
+    },
+    {
+      "nombre": "Velocidad",
+      "valor": "55ft"
+    },
+    {
+      "nombre": "Percepción P.",
+      "valor": "16"
+    },
+    {
+      "nombre": "Proficiencia",
+      "valor": "auto"
+    },
+    {
+      "nombre": "Hit Dice",
+      "valor": "auto"
+    }
+  ],
+  "habilidades": [
+    {
+      "nombre": "Acrobacias",
+      "proficiente": true
+    },
+    {
+      "nombre": "Atletismo",
+      "proficiente": false
+    },
+    {
+      "nombre": "Conoc. Arcano",
+      "proficiente": false
+    },
+    {
+      "nombre": "Engaño",
+      "proficiente": false
+    },
+    {
+      "nombre": "Historia",
+      "proficiente": false
+    },
+    {
+      "nombre": "Interpretación",
+      "proficiente": false
+    },
+    {
+      "nombre": "Intimidación",
+      "proficiente": false
+    },
+    {
+      "nombre": "Investigación",
+      "proficiente": false
+    },
+    {
+      "nombre": "Juego de manos",
+      "proficiente": false
+    },
+    {
+      "nombre": "Medicina",
+      "proficiente": true
+    },
+    {
+      "nombre": "Naturaleza",
+      "proficiente": false
+    },
+    {
+      "nombre": "Percepción",
+      "proficiente": true
+    },
+    {
+      "nombre": "Persuasión",
+      "proficiente": false
+    },
+    {
+      "nombre": "Perspicacia",
+      "proficiente": true
+    },
+    {
+      "nombre": "Religión",
+      "proficiente": true
+    },
+    {
+      "nombre": "Sigilo",
+      "proficiente": true
+    },
+    {
+      "nombre": "Supervivencia",
+      "proficiente": false
+    },
+    {
+      "nombre": "Trato animal",
+      "proficiente": false
+    }
+  ],
+  "background": {
+    "nombre": "Hermit",
+    "habilidades": [
+      {
+        "nombre": "Discovery",
+        "desc": "La quieta reclusión de tu largo aislamiento te dio acceso a un descubrimiento único y poderoso. Su naturaleza exacta depende de la naturaleza de tu reclusión: puede ser una gran verdad sobre el cosmos, las deidades, los seres poderosos de los planos exteriores o las fuerzas de la naturaleza.<br><br>Podría ser un lugar que nadie más vio jamás. Puede que hayas descubierto un hecho olvidado hace mucho tiempo, o desenterrado alguna reliquia del pasado capaz de reescribir la historia.<br><br>Podría ser información dañina para quienes te exiliaron o condenaron, y por eso el motivo de tu regreso a la sociedad. Trabajá con tu DM para definir los detalles de tu descubrimiento y su impacto en la campaña."
+      }
+    ]
+  },
+  "rasgos": [
+    {
+      "nombre": "Idiomas",
+      "desc": "Podés hablar los idiomas Common, Elvish y Draconic."
+    },
+    {
+      "nombre": "Unarmored Defense",
+      "desc": "Mientras no lleves armadura ni escudo, tu CA es 10 + Modificador de Destreza + Modificador de Sabiduría."
+    },
+    {
+      "nombre": "Martial Arts (d6)",
+      "desc": "Podés usar DEX en vez de STR para tus ataques y daño desarmado o con armas de monje. Tu dado de daño desarmado/monje es 1d6."
+    },
+    {
+      "nombre": "🤼 Golpe Desarmado: Grapple o Shove (2024)",
+      "desc": "En vez de golpear por daño, podés usar este Unarmed Strike para intentar <strong>Grapple</strong> (Agarrar) o <strong>Shove</strong> (Empujar/Derribar) a la criatura objetivo. Usá tu <strong>mod. de DEX</strong> en vez de STR tanto para la tirada de contienda como para el DC de la salvación.",
+      "disparadores": { "arma": "Golpe Desarmado (Unarmed Strike)" }
+    },
+    {
+      "nombre": "🖤 Eldritch Claw Tattoo",
+      "desc": "(Retirado — reemplazado por Bracers of Defense + Amulet of Health, ver Equipo. Se deja documentado, sin efecto.) Mientras tengas el tatuaje en la piel, este Golpe Desarmado cuenta como <strong>mágico</strong> para superar resistencias e inmunidades a daño no mágico, y sumás <strong>+1</strong> a la tirada de ataque y al daño.",
+      "oculto": true
+    },
+    {
+      "nombre": "Extra Attack",
+      "desc": "Cuando tomás la acción de Atacar, podés hacer 2 ataques en lugar de 1."
+    },
+    {
+      "nombre": "Unarmored Movement",
+      "desc": "Tu velocidad aumenta 15 ft (a nivel 8) mientras no lleves armadura ni escudo. A partir de nivel 9 podés moverte por superficies verticales y sobre líquidos sin caer."
+    },
+    {
+      "nombre": "Mobile (Feat)",
+      "desc": "Sos excepcionalmente rápido y ágil. Tu velocidad aumenta 10 ft. Cuando usás Dash, el terreno difícil no te cuesta movimiento extra ese turno. Cuando hacés un ataque cuerpo a cuerpo contra una criatura, no provocás ataques de oportunidad de esa criatura por el resto del turno, la hayas golpeado o no."
+    },
+    {
+      "nombre": "Evasion",
+      "desc": "Cuando pasás una salvación de DEX que normalmente te haría recibir la mitad de daño, en cambio no recibís nada. Si la fallás, recibís solo la mitad de daño."
+    },
+    {
+      "nombre": "Ki-Empowered Strikes",
+      "desc": "Tus golpes desarmados cuentan como mágicos para superar resistencias e inmunidades a daño no mágico."
+    },
+    {
+      "nombre": "Implements of Mercy",
+      "desc": "Ganaste competencia en Perspicacia (Insight) y Medicina, y competencia con el Kit de Herbolario. También tenés una máscara ceremonial especial que solés usar al ejercer las técnicas de esta subclase. Su apariencia la definís vos (o se genera al azar con la tabla Merciful Mask)."
+    },
+    {
+      "nombre": "Physician's Touch",
+      "desc": "Cuando usás Hand of Healing en una criatura, también podés terminarle una enfermedad o una de las siguientes condiciones: ciego, sordo, paralizado, envenenado o aturdido.<br><br>Cuando usás Hand of Harm en una criatura, también podés dejarla Envenenada hasta el final de tu próximo turno."
+    }
+  ],
+  "habilidadesUso": [
+    {
+      "nombre": "Puntos de Ki",
+      "usosIgualANivel": true,
+      "recupera": "corto",
+      "accion": "Varía",
+      "esPoolCompartido": true,
+      "desc": "Pool compartido para Flurry of Blows, Patient Defense, Step of the Wind, Deflect Attacks, Hand of Healing, Hand of Harm y Stunning Strike. Cantidad: {nivelPersonaje}."
+    },
+    {
+      "nombre": "Eldritch Maul (Tattoo)",
+      "usos": "0/0",
+      "recupera": "largo",
+      "accion": "Acción Bonus",
+      "duracion": "1 minuto",
+      "oculto": true,
+      "desc": "(Retirado junto con el tatuaje — ver Equipo. Se deja documentado, sin efecto.) Empoderás el tatuaje durante 1 minuto (se activa y desactiva como Acción Bonus, el botón cambia solo). Mientras esté activo: tus ataques cuerpo a cuerpo (con arma o Golpe Desarmado) pueden alcanzar un objetivo hasta 15 ft de vos, como tentáculos de tinta, y hacen 1d6 de daño de fuerza extra al golpear."
+    },
+    {
+      "nombre": "Martial Arts",
+      "otorgaGolpes": 1,
+      "postGolpe": true,
+      "accion": "Acción Bonus",
+      "desc": "Cuando tomás la acción de Atacar, podés hacer un golpe desarmado extra como Acción Bonus (gratis, no gasta Ki).",
+      "soloPostGolpe": true
+    },
+    {
+      "nombre": "Flurry of Blows",
+      "otorgaGolpes": 2,
+      "consumeUsoDe": "Puntos de Ki",
+      "requiereAccionGastada": true,
+      "postGolpe": true,
+      "accion": "Acción Bonus",
+      "costoKi": "1",
+      "desc": "Después de tomar la acción de Atacar, gastá 1 punto de Ki para hacer 2 golpes desarmados como Acción Bonus (el gasto es 1 Ki en total, no por golpe).",
+      "soloPostGolpe": true
+    },
+    {
+      "nombre": "Patient Defense",
+      "consumeUsoDe": "Puntos de Ki",
+      "accion": "Acción Bonus",
+      "costoKi": "1",
+      "desc": "Gastá 1 punto de Ki para tomar la acción de Dodge (Esquivar) como Acción Bonus."
+    },
+    {
+      "nombre": "Step of the Wind",
+      "consumeUsoDe": "Puntos de Ki",
+      "accion": "Acción Bonus",
+      "costoKi": "1",
+      "desc": "Gastá 1 punto de Ki para tomar la acción de Disengage (Desconectar) o Dash (Correr) como Acción Bonus, y tu distancia de salto se duplica ese turno."
+    },
+    {
+      "nombre": "Deflect Attacks",
+      "consumeUsoDe": "Puntos de Ki",
+      "accion": "Reacción",
+      "costoKi": "0-1",
+      "desc": "Cuando te golpea un ataque (cuerpo a cuerpo o a distancia) cuyo daño incluye contundente, perforante o cortante, usás tu Reacción para reducir el daño total en 1d10 + tu mod. de DEX ({modDEX}) + tu nivel de monje ({nivelPersonaje}).\nSi lo reducís a 0, podés gastar 1 punto de Ki para redirigir parte de la fuerza del golpe: elegís una criatura que puedas ver a 5 ft (si el ataque fue cuerpo a cuerpo) o a 60 ft sin cobertura total (si fue a distancia).\nEsa criatura tira salvación de DEX o recibe daño igual a 2 tiradas de tu dado de Martial Arts + tu mod. de DEX ({modDEX}), del mismo tipo que el ataque original."
+    },
+    {
+      "nombre": "Slow Fall",
+      "usos": "1/1",
+      "recupera": "turno",
+      "accion": "Reacción",
+      "desc": "Reducís el daño de caída en {danoCaidaSlowFall} (5 × tu nivel de monje). No cuesta Ki. Se recarga automáticamente en cada turno nuevo (va de la mano de tu Reacción)."
+    },
+    {
+      "nombre": "Stunning Strike (2024)",
+      "consumeUsoDe": "Puntos de Ki",
+      "postGolpe": true,
+      "accion": "Sin acción",
+      "costoKi": "1",
+      "desc": "Una vez por turno (máximo), cuando golpeás con un Unarmed Strike o un arma de monje, gastá 1 punto de Ki para intentar un Stunning Strike: la criatura tira salvación de CON (DC {dcKi}).\nSi falla, queda Aturdida hasta el INICIO de tu próximo turno (ya no hasta el final).\nSi la pasa, igual sufre algo: su velocidad se reduce a la mitad hasta el inicio de tu próximo turno, y el próximo ataque que reciba antes de eso tiene Ventaja.",
+      "efectos": [
+        {
+          "tipo": "notificacion",
+          "descripcion": "Stunning Strike (2024)",
+          "mensaje": "El objetivo hace salvación de <strong>CON (DC {dcKi})</strong>. Si <strong>falla</strong>, queda <strong>Aturdido</strong> hasta el INICIO de tu próximo turno. Si <strong>pasa</strong>, su <strong>velocidad se reduce a la mitad</strong> hasta el inicio de tu próximo turno y el próximo ataque contra él/ella tiene <strong>Ventaja</strong>.<br><br><em>Máximo 1 vez por turno.</em>"
+        }
+      ],
+      "soloPostGolpe": true
+    },
+    {
+      "nombre": "Hand of Harm",
+      "consumeUsoDe": "Puntos de Ki",
+      "postGolpe": true,
+      "accion": "Sin acción",
+      "costoKi": "1",
+      "desc": "Cuando golpeás con un golpe desarmado, gastá 1 punto de Ki para sumar daño necrótico extra igual a una tirada de tu dado de Martial Arts (1d6) + tu modificador de WIS. Solo una vez por turno.",
+      "efectos": [
+        {
+          "tipo": "notificacion",
+          "descripcion": "Hand of Harm",
+          "mensaje": "Sumá <strong style=\"color: #6a1b9a; font-size: 1.2rem;\">1d6 + tu mod. de WIS</strong> de daño necrótico extra a este golpe."
+        }
+      ],
+      "soloPostGolpe": true
+    },
+    {
+      "nombre": "Hand of Healing",
+      "consumeUsoDe": "Puntos de Ki",
+      "accion": "Acción",
+      "distancia": "Toque",
+      "costoKi": "1",
+      "desc": "Gastá 1 punto de Ki para tocar a una criatura y curarle una tirada de tu dado de Martial Arts (1d6) + tu modificador de WIS de HP.",
+      "efectos": [
+        {
+          "tipo": "notificacionYAbreVida",
+          "descripcion": "Hand of Healing",
+          "mensaje": "La criatura tocada recupera <strong style=\"color: #2e7d32; font-size: 1.2rem;\">1d6 + tu mod. de WIS</strong> de HP. Al cerrar este modal se abre el de vida para que apliques la curación manualmente."
+        }
+      ]
+    },
+    {
+      "nombre": "Stillness of Mind",
+      "usos": "99/99",
+      "recupera": "largo",
+      "accion": "Acción",
+      "desc": "Terminás automáticamente un efecto de Encantado o Asustado sobre vos mismo. No gasta Ki."
+    }
+  ],
+  "equipo": [
+    {
+      "nombre": "Golpe Desarmado (Unarmed Strike)",
+      "imagen": "Fist.png",
+      "equipable": true,
+      "dano": "1d6",
+      "tipoDano": "contundente",
+      "tipo": "finesse",
+      "manos": 0,
+      "peso": 0,
+      "valor": 0,
+      "accion": "Acción",
+      "distancia": "Melee 5 ft",
+      "desc": "Martial Arts (d6): usa DEX para ataque y daño. No ocupa manos, siempre disponible."
+    },
+    {
+      "nombre": "Bastón del Monje +1 (Quarterstaff +1)",
+      "imagen": "Quarterstaff.png",
+      "dano": "1d6",
+      "tipoDano": "contundente",
+      "tipo": "finesse",
+      "manos": 1,
+      "peso": 4,
+      "valor": 500,
+      "magico": true,
+      "bonoAtaque": 1,
+      "bonoDano": 1,
+      "accion": "Acción",
+      "distancia": "Melee 5 ft",
+      "desc": "Arma de monje mágica, versátil (1d8 a dos manos). +1 a las tiradas de ataque y al daño. Cuenta como arma mágica para superar resistencias e inmunidades."
+    },
+    {
+      "nombre": "Anillo de Protección +1 (Ring of Protection)",
+      "imagen": "Ring.png",
+      "equipable": true,
+      "manos": 0,
+      "peso": 0,
+      "valor": 2000,
+      "magico": true,
+      "desc": "Anillo mágico. Mientras esté equipado, otorga +1 a la Clase de Armadura y +1 a todas las tiradas de salvación. No es armadura: no interfiere con Unarmored Defense.",
+      "efectos": [
+        {
+          "tipo": "CA",
+          "valor": 1
+        },
+        {
+          "tipo": "salvaciones",
+          "valor": 1
+        }
+      ]
+    },
+    {
+      "nombre": "Eldritch Claw Tattoo",
+      "imagen": "Claw.png",
+      "equipable": true,
+      "manos": 0,
+      "peso": 0,
+      "valor": 300,
+      "magico": true,
+      "oculto": true,
+      "desc": "Tatuaje mágico (requiere sintonía). Mientras lo tengas en la piel, tus golpes desarmados cuentan como mágicos para superar resistencias e inmunidades a daño no mágico, y sumás +1 a las tiradas de ataque y de daño con golpes desarmados.<br><br>También tiene una habilidad activa: Eldritch Maul (ver Habilidades de Uso)."
+    },
+    {
+      "nombre": "Bracers of Defense",
+      "imagen": "Bracers.png",
+      "equipable": true,
+      "manos": 0,
+      "peso": 1,
+      "valor": 2500,
+      "magico": true,
+      "desc": "Brazaletes mágicos raros (requieren sintonía).\nMientras no lleves armadura ni escudo, otorgan +2 a la Clase de Armadura.",
+      "efectos": [
+        {
+          "tipo": "CA",
+          "valor": 2
+        }
+      ]
+    },
+    {
+      "nombre": "Amulet of Health",
+      "imagen": "Amulet.png",
+      "equipable": true,
+      "manos": 0,
+      "peso": 1,
+      "valor": 2000,
+      "magico": true,
+      "desc": "Amuleto mágico raro (requiere sintonía).\nMientras lo lleves puesto, tu puntaje de Constitución es 19.",
+      "efectos": [
+        {
+          "tipo": "atributoMinimo",
+          "atributo": "CON",
+          "valor": 19
+        }
+      ]
+    },
+    {
+      "nombre": "Cloak of Displacement",
+      "imagen": "Cloak.png",
+      "equipable": true,
+      "manos": 0,
+      "peso": 1,
+      "valor": 6000,
+      "magico": true,
+      "desc": "Capa mágica rara (requiere sintonía). Mientras la llevás puesta, proyecta una ilusión que te hace parecer estar de pie en un lugar cercano a tu posición real: cualquier criatura tiene <strong>Desventaja</strong> en tiradas de ataque contra vos.<br><br>Si recibís daño, esta propiedad deja de funcionar hasta el inicio de tu próximo turno. También se suprime si estás incapacitado, restrained, o de algún otro modo no podés moverte.<br><br>(Esto no está automatizado en la ficha — es una desventaja que le imponés manualmente a quien te ataque, mientras no hayas recibido daño ese turno.)"
+    }
+  ],
+  "hechizos": {
+    "ranuras": [],
+    "lista": []
+  },
+  "inventario": [
+    {
+      "nombre": "Kit de Herbolario (Herbalism Kit)",
+      "peso": 3,
+      "cantidad": 1,
+      "desc": "Set de herramientas para identificar y preparar hierbas medicinales."
+    }
+  ]
+}

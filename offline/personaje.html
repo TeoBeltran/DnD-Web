@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hoja de Personaje - DnD 5e</title>
+    <link rel="stylesheet" href="estilos.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        // Aplica el tema guardado ANTES de pintar la página (evita el flash del tema por defecto).
+        (function () {
+            try {
+                if (localStorage.getItem('tema') === 'oscuro') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+</head>
+<body>
+    <button type="button" id="btn-tema" class="btn-tema" title="Cambiar tema">🌙</button>
+    <script>
+        // Toggle de tema claro/oscuro (mismo patrón en todas las páginas de la app).
+        (function () {
+            var btn = document.getElementById('btn-tema');
+            function actualizarIconoTema() {
+                var oscuro = document.documentElement.getAttribute('data-theme') === 'dark';
+                btn.textContent = oscuro ? '☀️' : '🌙';
+                btn.title = oscuro ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro';
+            }
+            actualizarIconoTema();
+            btn.addEventListener('click', function () {
+                var oscuro = document.documentElement.getAttribute('data-theme') === 'dark';
+                if (oscuro) {
+                    document.documentElement.removeAttribute('data-theme');
+                    localStorage.setItem('tema', 'claro');
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    localStorage.setItem('tema', 'oscuro');
+                }
+                actualizarIconoTema();
+            });
+        })();
+    </script>
+    <div class="container">
+        <header>
+            <h1 id="nombre-personaje" style="display: inline-flex; align-items: center; gap: 12px; justify-content: center;">
+                <span class="icono-personaje" style="cursor: pointer; font-size: 1em; transition: transform 0.2s ease;" title="Ver imagen"></span>
+                <span id="nombre-texto" style="cursor: pointer;" title="Ver imagen">Hoja de Personaje</span>
+                <span class="icono-personaje" style="cursor: pointer; font-size: 1em; transition: transform 0.2s ease;" title="Ver imagen"></span>
+            </h1>
+            <br>
+            <a href="index.html" id="link-volver-menu" style="display: inline-block; margin-top: 10px; color: var(--accent-color); text-decoration: none; font-size: 0.9rem;">← Volver al menú anterior</a>
+            <script>
+                // El menú principal quedó dividido en carpetas (Personajes / Personajes 2 / Extras),
+                // así que "Volver al menú anterior" apunta a la carpeta a la que pertenece este
+                // personaje según el parámetro ?p= de la URL, en vez de siempre al menú inicial.
+                (function () {
+                    var GRUPO_PERSONAJES = ['gangstur', 'nika', 'lothar', 'lunareth', 'leonidas', 'orfe', 'aredhel'];
+                    var GRUPO_PERSONAJES_2 = ['lyralei', 'chiaragorn', 'varis', 'kael'];
+                    try {
+                        var p = new URLSearchParams(window.location.search).get('p');
+                        var link = document.getElementById('link-volver-menu');
+                        if (link) {
+                            if (GRUPO_PERSONAJES.indexOf(p) !== -1) {
+                                link.href = 'personajes1.html';
+                            } else if (GRUPO_PERSONAJES_2.indexOf(p) !== -1) {
+                                link.href = 'personajes2.html';
+                            }
+                        }
+                    } catch (e) {}
+                })();
+            </script>
+            <div style="display: flex; justify-content: center; gap: 20px; margin-top: 15px; flex-wrap: wrap; align-items: center;">
+                <div class="info-personaje">
+                    <span class="info-label">Clase</span>
+                    <span id="clase-valor" class="info-valor"></span>
+                </div>
+                <div class="info-personaje">
+                    <span class="info-label">Raza</span>
+                    <span id="raza-valor" class="info-valor"></span>
+                </div>
+                <button id="btn-descanso" class="hp-btn" style="background-color: var(--accent-color); padding: 14px 24px; font-size: 1rem;">🏕️ Descanso</button>
+            </div>
+        </header>
+
+        <main>
+            <section class="skills-container" style="margin-bottom: 20px;">
+                <h2>Estadísticas</h2>
+                <div id="stats-grid" class="skills-grid"></div>
+            </section>
+            <section class="skills-container" style="margin-bottom: 20px;">
+                <h2>Modificadores de Habilidad</h2>
+                <div id="mods-grid" class="skills-grid"></div>
+            </section>
+            <section class="skills-container" style="margin-bottom: 20px;">
+                <h2>Tiradas de Salvación</h2>
+                <div id="saves-grid" class="skills-grid"></div>
+            </section>
+            <details class="skills-container" open>
+                <summary><h2>Habilidades (Skills)</h2></summary>
+                <div class="contenido-plegable">
+                    <div id="skills-grid" class="skills-grid"></div>
+                </div>
+            </details>
+            <details class="skills-container" open style="margin-top: 20px;">
+                <summary><h2>Rasgos y Características</h2></summary>
+                <div class="contenido-plegable">
+                    <div id="rasgos-grid" class="skills-grid" style="grid-template-columns: 1fr;"></div>
+                </div>
+            </details>
+            <details class="skills-container" open style="margin-top: 20px;">
+                <summary><h2>Características Activas</h2></summary>
+                <div class="contenido-plegable">
+                    <div id="habilidades-uso-grid" class="skills-grid" style="grid-template-columns: 1fr;"></div>
+                </div>
+            </details>
+            <details class="skills-container" open style="margin-top: 20px;">
+                <summary>
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--text-muted); padding-bottom: 5px; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">
+                        <h2 style="margin: 0; border: none;">Armas y Armaduras</h2>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                            <span style="font-weight: bold; padding: 2px 8px; border: 1px solid var(--accent-color); border-radius: 4px; color: var(--accent-color); background-color: #ede0d0;">Manos: <span id="manos-display">0 / 2</span></span>
+                            <span id="atk-melee-badge" class="proficient" style="font-weight: bold; padding: 2px 8px; border: 1px solid #6a1b9a; border-radius: 4px; color: #6a1b9a; background-color: #f3e5f5;">Atk Melee: +0</span>
+                            <span id="atk-finesse-badge" class="proficient" style="font-weight: bold; padding: 2px 8px; border: 1px solid #6a1b9a; border-radius: 4px; color: #6a1b9a; background-color: #f3e5f5;">Atk Finesse: +0</span>
+                            <span class="proficient" style="font-weight: bold; padding: 2px 8px; border: 1px solid #6a1b9a; border-radius: 4px; color: #6a1b9a; background-color: #f3e5f5;">Save DC: 0</span>
+                        </div>
+                    </div>
+                </summary>
+                <div class="contenido-plegable">
+                    <div id="equipo-grid" class="skills-grid" style="grid-template-columns: 1fr;"></div>
+                </div>
+            </details>
+            <details class="skills-container" open style="margin-top: 20px;">
+            <summary>
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--text-muted); padding-bottom: 5px; margin-bottom: 10px;">
+                    <h2 style="margin: 0; border: none;">Hechizos</h2>
+                    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                        <span id="land-badge" class="proficient" style="display: none; font-weight: bold; padding: 2px 8px; border: 1px solid var(--accent-color); border-radius: 4px; cursor: pointer; color: var(--accent-color); background-color: #ede0d0;">🌍 Land: Esperando</span>
+                        <span class="proficient" style="font-weight: bold; padding: 2px 8px; border: 1px solid #6a1b9a; border-radius: 4px; color: #6a1b9a; background-color: #f3e5f5;">Spell Attack Bonus: +0</span>
+                        <span class="proficient" style="font-weight: bold; padding: 2px 8px; border: 1px solid #6a1b9a; border-radius: 4px; color: #6a1b9a; background-color: #f3e5f5;">Spell Save DC: 0</span>
+                    </div>
+                </div>
+            </summary>
+            <div class="contenido-plegable">
+                <h3>Ranuras de hechizos</h3>
+                <div id="ranuras-grid" class="skills-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom: 20px;"></div>
+
+                <div id="hechizos-contenedor"></div>
+            </div>
+        </details>
+
+        <details class="skills-container" open style="margin-top:20px;">
+            <summary><h2>Mejoras del Personaje</h2></summary>
+            <div class="contenido-plegable">
+                <div id="improvements-grid"
+                    class="skills-grid"
+                    style="grid-template-columns:1fr;">
+                </div>
+            </div>
+        </details>
+        </main>
+    </div>
+
+    <div id="rest-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn-rest">&times;</span>
+            <h3 style="color: var(--accent-color); margin-top: 0;">Tomar un Descanso</h3>
+            <p style="line-height: 1.5;">Elegí qué tipo de descanso querés tomar:</p>
+            <div style="display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 15px;">
+                <button id="rest-corto" class="hp-btn" style="background-color: #a1887f; color: #2e1a10;">
+                    ☕ Descanso Corto<br>
+                    <span style="font-size: 0.85rem; font-weight: normal;">Recupera ranuras y habilidades marcadas como "corto"</span>
+                </button>
+                <button id="rest-largo" class="hp-btn" style="background-color: #5d4037;">
+                    🛏️ Descanso Largo<br>
+                    <span style="font-size: 0.85rem; font-weight: normal;">Recupera TODO: vida, ranuras y habilidades</span>
+                </button>
+                <button id="rest-borrar" class="hp-btn hp-damage" style="margin-top: 10px;">
+                    🗑️ Borrar datos del personaje<br>
+                    <span style="font-size: 0.85rem; font-weight: normal;">Restaura todos los valores al original del JSON</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmación para borrar datos -->
+    <div id="confirm-borrar-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn-borrar">&times;</span>
+            <h3 style="color: #c62828; margin-top: 0;">⚠️ Borrar datos del personaje</h3>
+            <p style="line-height: 1.5; text-align: center; font-size: 1.05rem; margin: 20px 0;">
+                ¿Estás seguro de borrar los datos guardados de este personaje? Se restaurará todo al estado original del JSON.
+            </p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <button id="confirm-borrar-no" class="hp-btn hp-heal">No</button>
+                <button id="confirm-borrar-si" class="hp-btn hp-damage">Sí, borrar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="hp-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn-hp">&times;</span>
+            <h3 id="hp-modal-title">Vida</h3>
+            <div id="hp-display" style="text-align: center; font-size: 2rem; font-weight: bold; margin: 15px 0; color: var(--accent-color);"></div>
+            <div id="hp-bar-container" style="background-color: #d7ccc8; border-radius: 10px; height: 20px; overflow: hidden; margin-bottom: 20px;">
+                <div id="hp-bar-fill" style="background-color: var(--vida-full-fill); height: 100%; transition: width 0.3s ease, background-color 0.3s ease;"></div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+                <button class="hp-btn hp-damage" data-amount="-1">-1 HP</button>
+                <button class="hp-btn hp-heal" data-amount="1">+1 HP</button>
+                <button class="hp-btn hp-damage" data-amount="-5">-5 HP</button>
+                <button class="hp-btn hp-heal" data-amount="5">+5 HP</button>
+                <button class="hp-btn hp-damage" data-max-amount="-1">-1 Vida Máx.</button>
+                <button class="hp-btn hp-heal" data-max-amount="1">+1 Vida Máx.</button>
+            </div>            
+        </div>
+    </div>
+
+    <div id="confirm-largo-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn-confirm">&times;</span>
+            <h3 style="color: var(--accent-color); margin-top: 0;">🛏️ Descanso Largo</h3>
+            <p style="line-height: 1.5; text-align: center; font-size: 1.05rem; margin: 20px 0;">
+                ¿El DM aprueba el descanso largo?
+            </p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <button id="confirm-largo-no" class="hp-btn hp-damage">No</button>
+                <button id="confirm-largo-si" class="hp-btn hp-heal">Sí, aprobado</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="hd-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn-hd">&times;</span>
+            <h3 style="color: var(--accent-color); margin-top: 0;">Hit Dice - Descanso Corto</h3>
+            <div id="hd-display" style="text-align: center; font-size: 1.3rem; font-weight: bold; margin: 10px 0; color: var(--accent-color);"></div>
+
+            <!-- PASO 1: Elegir cantidad de dados -->
+            <div id="hd-paso-1">
+                <p style="text-align: center; margin-bottom: 5px;">¿Cuántos dados querés usar?</p>
+                <div style="display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 15px;">
+                    <button id="hd-menos" class="hp-btn hp-damage" style="width: 50px;">-</button>
+                    <span id="hd-cantidad" style="font-size: 2.5rem; font-weight: bold; color: var(--accent-color); min-width: 60px; text-align: center;">0</span>
+                    <button id="hd-mas" class="hp-btn hp-heal" style="width: 50px;">+</button>
+                </div>
+                <p id="hd-lanzar-texto" style="text-align: center; font-size: 1.1rem; font-weight: bold; color: var(--accent-color); margin-bottom: 15px;"></p>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <button id="hd-saltar" class="hp-btn" style="background-color: var(--text-muted); color: white;">Sin curarse</button>
+                    <button id="hd-siguiente" class="hp-btn" style="background-color: var(--accent-color); color: white;">Siguiente</button>
+                </div>
+            </div>
+
+            <!-- PASO 2: Ingresar cuánto se cura -->
+            <div id="hd-paso-2" style="display: none;">
+                <p style="text-align: center; margin-bottom: 10px;">Tirá los dados y sumá el total.</p>
+                <p style="text-align: center; margin-bottom: 5px;">Te curás:</p>
+                <div style="display: flex; justify-content: center; margin-bottom: 15px;">
+                    <input id="hd-curacion-input" type="number" min="0" value="0" style="font-size: 2rem; font-weight: bold; text-align: center; width: 120px; padding: 8px; border: 2px solid var(--accent-color); border-radius: var(--border-radius); color: var(--accent-color); background-color: var(--btn-bg);">
+                </div>
+                <p style="text-align: center; font-size: 0.9rem; color: var(--text-muted); margin-bottom: 15px;">puntos de vida</p>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <button id="hd-volver" class="hp-btn" style="background-color: var(--text-muted); color: white;">← Volver</button>
+                    <button id="hd-aceptar" class="hp-btn hp-heal">Aceptar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="ca-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn-ca">&times;</span>
+            <h3 id="ca-modal-title">Clase de Armadura</h3>
+            <div id="ca-display" style="text-align: center; font-size: 3rem; font-weight: bold; margin: 20px 0; color: var(--accent-color);"></div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+                <button class="hp-btn hp-damage" data-ca-amount="-1">-1</button>
+                <button class="hp-btn hp-heal" data-ca-amount="1">+1</button>
+            </div>
+            <button id="ca-reset" class="hp-btn" style="width: 100%; background-color: var(--accent-color); color: white;">Restaurar valor original</button>
+        </div>
+    </div>
+
+    <!-- Modal de opciones post-golpe (Martial Arts, Flurry of Blows, Stunning Strike, etc.) -->
+    <div id="post-golpe-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn-post-golpe">&times;</span>
+            <h3 style="color: var(--accent-color); margin-top: 0;">👊 ¿Algo más con este golpe?</h3>
+            <p style="line-height: 1.5; margin: 10px 0;">Elegí lo que quieras gastar. Podés elegir más de una si no comparten el mismo recurso.</p>
+            <div id="post-golpe-opciones" style="display: grid; grid-template-columns: 1fr; gap: 8px; margin: 15px 0;"></div>
+            <button id="post-golpe-listo" class="hp-btn" style="width: 100%; background-color: var(--accent-color); color: white;">Listo / Ninguna</button>
+        </div>
+    </div>
+
+    <!-- Modal de Divine Smite -->
+    <div id="smite-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn-smite">&times;</span>
+            <h3 style="color: var(--accent-color); margin-top: 0;">⚔️ Divine Smite</h3>
+            <p style="line-height: 1.5; margin: 10px 0;">Acabás de golpear con un arma. ¿Querés gastar un slot para hacer daño radiante extra?</p>
+            <div id="smite-opciones" style="display: grid; grid-template-columns: 1fr; gap: 8px; margin: 15px 0;"></div>
+            <button id="smite-cancelar" class="hp-btn" style="width: 100%; background-color: var(--text-muted); color: white;">No usar Smite</button>
+        </div>
+    </div>
+
+    <!-- Modal de selección de ranura (hechizos que escalan al subirlos: Fireball, Guiding Bolt, etc.) -->
+    <div id="escala-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn-escala">&times;</span>
+            <h3 id="escala-modal-titulo" style="color: var(--accent-color); margin-top: 0;"></h3>
+            <p id="escala-modal-desc" style="line-height: 1.5; margin: 10px 0;"></p>
+            <div id="escala-opciones" style="display: grid; grid-template-columns: 1fr; gap: 8px; margin: 15px 0;"></div>
+            <button id="escala-cancelar" class="hp-btn" style="width: 100%; background-color: var(--text-muted); color: white;">Cancelar</button>
+        </div>
+    </div>
+
+    <!-- Modal de selección de Land (Circle of the Land, DnD 5.5e) -->
+    <div id="land-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn-land">&times;</span>
+            <h3 style="color: var(--accent-color); margin-top: 0;">🌍 Elegí tu Land</h3>
+            <p style="line-height: 1.5; margin: 10px 0;">Podés cambiarla en cada descanso largo. Al elegir una, se cargan sus hechizos según tu nivel de druida.</p>
+            <div id="land-opciones" style="display: grid; grid-template-columns: 1fr; gap: 8px; margin: 15px 0;"></div>
+        </div>
+    </div>
+
+    <!-- Modal de recuperación de ranuras (Pearl of Power, Arcane Recovery, Natural Recovery) -->
+    <div id="restaurar-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn-restaurar">&times;</span>
+            <h3 id="restaurar-modal-titulo" style="color: var(--accent-color); margin-top: 0;"></h3>
+            <p id="restaurar-modal-desc" style="line-height: 1.5; margin: 10px 0;"></p>
+            <div id="restaurar-presupuesto" style="display: none; text-align: center; font-weight: bold; font-size: 1.1rem; color: var(--accent-color); margin-bottom: 10px;"></div>
+            <div id="restaurar-opciones" style="display: grid; grid-template-columns: 1fr; gap: 8px; margin: 15px 0;"></div>
+            <button id="restaurar-listo" class="hp-btn" style="width: 100%; background-color: var(--accent-color); color: white;">Listo</button>
+        </div>
+    </div>
+
+    <!-- Modal de selección de animal para Wild Shape -->
+    <div id="wildshape-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn-wildshape">&times;</span>
+            <h3 style="color: var(--accent-color); margin-top: 0;">🐾 ¿En qué te transformás?</h3>
+            <p style="line-height: 1.5; margin: 10px 0;">Elegí la forma salvaje. Se gasta 1 uso de Wild Shape.</p>
+            <div id="wildshape-opciones" style="display: grid; grid-template-columns: 1fr; gap: 8px; margin: 15px 0; max-height: 50vh; overflow-y: auto;"></div>
+            <button id="wildshape-cancelar" class="hp-btn" style="width: 100%; background-color: var(--text-muted); color: white;">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="skill-modal" class="modal">
+        <div id="modal-content-principal" class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h3 id="modal-title"></h3>
+            <div id="modal-badges" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;"></div>
+            <div id="modal-info-linea" style="color: #0277bd; font-weight: bold; font-size: 0.95rem; margin-bottom: 10px;"></div>
+            <p id="modal-desc"></p>
+            <div id="modal-actions" style="margin-top: 15px; display: none;">
+                <button id="use-spell-btn" class="skill-btn" style="background-color: #6a1b9a; color: white; border: none; cursor: pointer; padding: 10px 20px;">
+                    Usar Hechizo
+                </button>
+            </div>
+            <div id="modal-equipar" style="margin-top: 15px; display: none;">
+                <button id="btn-equipar-modal" class="hp-btn" style="width: 100%; padding: 10px; font-weight: bold;">Equipar</button>
+            </div>
+        </div>
+
+        <!-- Imagen al lado, solo para items equipables (arma/armadura/accesorio). Mismo estilo
+             que el modal de foto de perfil (#imagen-modal). Es hermano de .modal-content, no
+             hijo: así el flex de #skill-modal centra el PAR como grupo, y angostando el texto
+             (clase "con-imagen-lateral" en #modal-content-principal) no queda hueco ni se amontonan. -->
+        <div id="modal-imagen-equipo" class="modal-content" style="display: none; width: 220px; max-width: 38vw; flex-shrink: 0; text-align: center; align-self: center;">
+            <img id="modal-imagen-equipo-img" src="" alt="" style="display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: var(--border-radius); border: 2px solid var(--accent-color);">
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <!-- Modal de Inventario -->
+    <div id="inventario-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn-inventario">&times;</span>
+            <h3 style="color: var(--accent-color); margin-top: 0; margin-bottom: 4px;">🎒 Inventario</h3>
+            <div style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 15px;">
+                Peso: <span id="inventario-peso" style="font-weight: bold;">0 / 0 lb</span>
+            </div>
+            <div id="inventario-lista" style="display: grid; grid-template-columns: 1fr; gap: 8px;"></div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmación de cambio de inventario -->
+    <div id="inv-confirm-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn-inv-confirm">&times;</span>
+            <h3 style="color: var(--accent-color); margin-top: 0;">Confirmar cambio</h3>
+            <p id="inv-confirm-texto" style="line-height: 1.5; text-align: center; font-size: 1.05rem; margin: 20px 0;"></p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <button id="inv-confirm-no" class="hp-btn hp-damage">Cancelar</button>
+                <button id="inv-confirm-si" class="hp-btn hp-heal">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de detalle de item del inventario -->
+    <div id="inv-item-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn-inv-item">&times;</span>
+            <h3 id="inv-item-title" style="color: var(--accent-color); margin-top: 0;"></h3>
+            <div id="inv-item-info" style="margin: 10px 0; font-size: 0.9rem; color: var(--text-muted);"></div>
+            <p id="inv-item-desc" style="line-height: 1.5;"></p>
+
+            <div id="inv-item-usar-cont" style="display: none; margin-top: 15px;">
+                <button id="inv-item-usar" class="skill-btn" style="background-color: #6a1b9a; color: white; border: none; cursor: pointer; padding: 10px 20px; width: 100%;">
+                    Usar
+                </button>
+            </div>
+
+            <div style="margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                <p style="text-align: center; margin: 0 0 10px 0; font-weight: bold;">Modificar cantidad</p>
+                <div style="text-align: center; font-size: 1.3rem; font-weight: bold; color: var(--accent-color); margin-bottom: 10px;">
+                    Actual: <span id="inv-item-cantidad-actual">0</span>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;">
+                    <button class="hp-btn hp-damage inv-modif" data-cant="-5">-5</button>
+                    <button class="hp-btn hp-heal inv-modif" data-cant="5">+5</button>
+                    <button class="hp-btn hp-damage inv-modif" data-cant="-1">-1</button>
+                    <button class="hp-btn hp-heal inv-modif" data-cant="1">+1</button>
+                </div>
+                <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 10px;">
+                    <label style="font-size: 0.9rem;">Manual:</label>
+                    <input id="inv-item-input" type="number" min="-99" value="0" style="flex: 1; padding: 6px; border: 1px solid var(--border-color); border-radius: var(--border-radius); font-size: 1rem;">
+                    <button id="inv-item-aplicar" class="hp-btn" style="background-color: var(--accent-color); color: white; padding: 8px 14px;">Aplicar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botón flotante de inventario -->
+    <div id="inventario-fab" style="position: fixed; bottom: 30px; right: 100px; z-index: 90;">
+        <button id="inventario-toggle" style="width: 60px; height: 60px; border-radius: 50%; background-color: var(--accent-color); color: white; border: none; cursor: pointer; font-size: 1.8rem; box-shadow: 0 4px 15px rgba(0,0,0,0.3); transition: all 0.3s ease;" title="Inventario">🎒</button>
+    </div>
+
+    <!-- Botón flotante de Familiar/Steed (oculto hasta que se invoque uno) -->
+    <div id="familiar-fab" style="position: fixed; bottom: 30px; right: 170px; z-index: 90; display: none;">
+        <button id="familiar-toggle" style="width: 60px; height: 60px; border-radius: 50%; background-color: var(--accent-color); color: white; border: none; cursor: pointer; font-size: 1.8rem; box-shadow: 0 4px 15px rgba(0,0,0,0.3); transition: all 0.3s ease;" title="Familiar">🐾</button>
+    </div>
+
+    <!-- Menú flotante de turno -->
+    <div id="turno-fab" style="position: fixed; bottom: 30px; right: 30px; z-index: 90;">
+        <button id="turno-toggle" style="width: 60px; height: 60px; border-radius: 50%; background-color: var(--accent-color); color: white; border: none; cursor: pointer; font-size: 1.8rem; box-shadow: 0 4px 15px rgba(0,0,0,0.3); transition: all 0.3s ease;" title="Mi turno">⚔️</button>
+
+        <div id="turno-panel" style="display: none; position: absolute; bottom: 75px; right: 0; width: 280px; background-color: var(--card-bg); border: 2px solid var(--accent-color); border-radius: var(--border-radius); padding: 15px; box-shadow: 0 5px 25px rgba(0,0,0,0.3);">
+            <h4 style="margin: 0 0 12px 0; color: var(--accent-color); text-align: center; text-transform: uppercase; letter-spacing: 1px; font-size: 1rem;">Mi Turno</h4>
+
+            <div id="turno-grid" style="display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 12px;">
+                <button class="turno-item" data-tipo="accion" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background-color: var(--btn-bg); border: 1px solid var(--border-color); border-radius: var(--border-radius); cursor: pointer; font-size: 0.95rem; color: var(--text-color);">
+                    <span>Acción <span id="extra-attack-badge" style="display: none; font-size: 0.75rem; font-weight: bold; padding: 1px 6px; background-color: #6a1b9a; color: white; border-radius: 4px; margin-left: 4px;">×2 si golpeás</span></span>
+                    <span class="turno-valor" data-tipo="accion" style="font-weight: bold; padding: 2px 10px; border-radius: 4px; background-color: var(--verde-fill); color: white;">1 / 1</span>
+                </button>
+                <button class="turno-item" data-tipo="bonus" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background-color: var(--btn-bg); border: 1px solid var(--border-color); border-radius: var(--border-radius); cursor: pointer; font-size: 0.95rem; color: var(--text-color);">
+                    <span>Acción Adicional</span>
+                    <span class="turno-valor" data-tipo="bonus" style="font-weight: bold; padding: 2px 10px; border-radius: 4px; background-color: var(--verde-fill); color: white;">1 / 1</span>
+                </button>
+                <button class="turno-item" data-tipo="reaccion" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background-color: var(--btn-bg); border: 1px solid var(--border-color); border-radius: var(--border-radius); cursor: pointer; font-size: 0.95rem; color: var(--text-color);">
+                    <span>Reacción</span>
+                    <span class="turno-valor" data-tipo="reaccion" style="font-weight: bold; padding: 2px 10px; border-radius: 4px; background-color: var(--verde-fill); color: white;">1 / 1</span>
+                </button>
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background-color: var(--btn-bg); border: 1px dashed var(--border-color); border-radius: var(--border-radius); font-size: 0.9rem; color: var(--text-muted);">
+                    <span>Movimiento</span>
+                    <span style="font-weight: bold;">1 / 1</span>
+                </div>
+                <button class="turno-item" data-tipo="objeto" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background-color: var(--btn-bg); border: 1px solid var(--border-color); border-radius: var(--border-radius); cursor: pointer; font-size: 0.95rem; color: var(--text-color);">
+                    <span>Interacción c/Objeto</span>
+                    <span class="turno-valor" data-tipo="objeto" style="font-weight: bold; padding: 2px 10px; border-radius: 4px; background-color: var(--verde-fill); color: white;">1 / 1</span>
+                </button>
+                <div style="display: flex; justify-content: center; align-items: center; padding: 10px 12px; background-color: var(--btn-bg); border: 1px solid var(--border-color); border-radius: var(--border-radius); font-size: 0.95rem; color: var(--text-color);">
+                    <span>Revisar Habilidades</span>
+                </div>
+            </div>
+
+            <button id="turno-reset" class="hp-btn hp-heal" style="width: 100%; padding: 10px; font-weight: bold;">🔄 Terminé mi turno</button>
+        </div>
+    </div>
+
+    <!-- Modal recordatorio de Action Surge al terminar turno -->
+    <div id="action-surge-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn-action-surge">&times;</span>
+            <h3 style="color: var(--accent-color); margin-top: 0;">⚡ Action Surge activo</h3>
+            <p style="line-height: 1.5; margin: 15px 0;">
+                Antes de terminar tu turno, recordá que tenés <strong>Action Surge</strong> activo.
+                Tu Acción fue restaurada para que puedas hacer otra acción más este turno.
+            </p>
+            <p style="line-height: 1.5; margin: 15px 0; color: var(--text-muted); font-size: 0.95rem;">
+                Cuando termines de actuar, presioná "Terminar definitivamente" para cerrar el turno y resetear todo normalmente.
+            </p>
+            <button id="action-surge-cerrar" class="hp-btn hp-heal" style="width: 100%; padding: 10px; font-weight: bold;">Terminar definitivamente</button>
+        </div>
+    </div>
+
+    <!-- Modal genérico de efectos automáticos -->
+    <div id="efectos-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn-efectos">&times;</span>
+            <h3 id="efectos-modal-titulo" style="color: var(--accent-color); margin-top: 0;">✨ Efectos activados</h3>
+            <p style="line-height: 1.5; margin-bottom: 10px;">Al usar este hechizo se activaron los siguientes efectos:</p>
+            <div id="efectos-lista" style="display: grid; grid-template-columns: 1fr; gap: 10px; margin: 15px 0;"></div>
+            <button id="efectos-cerrar" class="hp-btn" style="width: 100%; background-color: var(--accent-color); color: white; padding: 10px; font-weight: bold;">Entendido</button>
+        </div>
+    </div>
+
+    <!-- Modal: "¿Qué puedo usar con mi Acción/Bonus/Reacción/Objeto?" (se abre desde el menú
+         flotante de turno, al tocar cualquiera de esos 4 contadores) -->
+    <div id="turno-recursos-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn-turno-recursos">&times;</span>
+            <h3 id="turno-recursos-titulo" style="color: var(--accent-color); margin-top: 0;"></h3>
+            <div id="turno-recursos-lista" style="display: grid; grid-template-columns: 1fr; gap: 10px; margin: 15px 0; max-height: 60vh; overflow-y: auto;"></div>
+        </div>
+    </div>
+
+    <!-- Modal del Familiar / Steed -->
+    <div id="familiar-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn-familiar">&times;</span>
+            <h3 id="familiar-modal-title" style="color: var(--accent-color); margin-top: 0;"></h3>
+            <div id="familiar-badges" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 15px;"></div>
+            <p id="familiar-notas" style="display: none; font-size: 0.9rem; color: var(--text-muted); font-style: italic; margin: -5px 0 15px 0;"></p>
+
+            <div id="familiar-hp-display" style="text-align: center; font-size: 2rem; font-weight: bold; margin: 10px 0; color: var(--accent-color);"></div>
+            <div id="familiar-hp-bar-container" style="background-color: #d7ccc8; border-radius: 10px; height: 20px; overflow: hidden; margin-bottom: 15px;">
+                <div id="familiar-hp-bar-fill" style="background-color: var(--vida-full-fill); height: 100%; transition: width 0.3s ease, background-color 0.3s ease;"></div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+                <button id="familiar-hp-menos1" class="hp-btn hp-damage">-1 HP</button>
+                <button id="familiar-hp-mas1" class="hp-btn hp-heal">+1 HP</button>
+                <button id="familiar-hp-menos5" class="hp-btn hp-damage">-5 HP</button>
+                <button id="familiar-hp-mas5" class="hp-btn hp-heal">+5 HP</button>
+            </div>
+
+            <h4 style="margin: 15px 0 8px 0; color: var(--accent-color); border-bottom: 1px solid var(--text-muted); padding-bottom: 4px;">Ataques</h4>
+            <div id="familiar-ataques-lista" style="display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 15px;"></div>
+
+            <button id="familiar-despedir" class="hp-btn hp-damage" style="width: 100%; padding: 10px; font-weight: bold;">👋 Despedir / Revertir forma</button>
+        </div>
+    </div>
+
+    <!-- Modal de imagen del personaje -->
+    <div id="imagen-modal" class="modal">
+        <div class="modal-content" style="max-width: 500px; text-align: center;">
+            <span class="close-btn-imagen">&times;</span>
+            <h1 id="imagen-modal-titulo" style="color: var(--accent-color); margin-top: 0;"></h1>
+            <img id="imagen-modal-img" src="" alt="" style="display: block; width: 100%; max-width: 400px; height: auto; aspect-ratio: 1 / 1; object-fit: contain; border-radius: var(--border-radius); border: 2px solid var(--accent-color); margin: 10px auto 0;">
+        </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>

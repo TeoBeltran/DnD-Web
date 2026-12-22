@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personajes 2 - Selección de Personaje - DnD 5e</title>
+    <link rel="stylesheet" href="estilos-menu.css">
+    <script>
+        // Aplica el tema guardado ANTES de pintar la página (evita el flash del tema por defecto).
+        (function () {
+            try {
+                if (localStorage.getItem('tema') === 'oscuro') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+</head>
+<body>
+    <button type="button" id="btn-tema" class="btn-tema" title="Cambiar tema">🌙</button>
+    <script>
+        // Toggle de tema claro/oscuro (mismo patrón en todas las páginas de la app).
+        (function () {
+            var btn = document.getElementById('btn-tema');
+            function actualizarIconoTema() {
+                var oscuro = document.documentElement.getAttribute('data-theme') === 'dark';
+                btn.textContent = oscuro ? '☀️' : '🌙';
+                btn.title = oscuro ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro';
+            }
+            actualizarIconoTema();
+            btn.addEventListener('click', function () {
+                var oscuro = document.documentElement.getAttribute('data-theme') === 'dark';
+                if (oscuro) {
+                    document.documentElement.removeAttribute('data-theme');
+                    localStorage.setItem('tema', 'claro');
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    localStorage.setItem('tema', 'oscuro');
+                }
+                actualizarIconoTema();
+            });
+        })();
+    </script>
+    <div class="menu-container">
+        <header>
+            <h1>Personajes 2</h1>
+            <p class="subtitle">Hoja de Personaje - DnD 5e</p>
+            <a href="index.html" class="volver-link">← Volver al menú principal</a>
+        </header>
+        <div class="personajes-grid">
+            <a href="personaje.html?p=lyralei" class="personaje-card">
+                <div class="personaje-icon">🗝️</div>
+                <div class="personaje-nombre">Lyralei</div>
+            </a>
+            <a href="personaje.html?p=chiaragorn" class="personaje-card">
+                <div class="personaje-icon">🔥</div>
+                <div class="personaje-nombre">Chiaragorn</div>
+            </a>
+            <a href="personaje.html?p=varis" class="personaje-card">
+                <div class="personaje-icon">🏹</div>
+                <div class="personaje-nombre">Varis</div>
+            </a>
+            <a href="personaje.html?p=kael" class="personaje-card">
+                <div class="personaje-icon">🙏</div>
+                <div class="personaje-nombre">Kael</div>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

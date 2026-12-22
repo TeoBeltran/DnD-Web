@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enemigo - DnD 5e</title>
+    <link rel="stylesheet" href="estilos.css">
+    <script>
+        // Aplica el tema guardado ANTES de pintar la página (evita el flash del tema por defecto).
+        (function () {
+            try {
+                if (localStorage.getItem('tema') === 'oscuro') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <style>
+        /* ===== Header y navegación propia de esta hoja ===== */
+        .header-acciones {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .header-acciones a, .header-acciones button {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            padding: 0;
+        }
+
+        .header-acciones a:hover { color: var(--accent-color); }
+        .header-acciones .btn-borrar-enemigo:hover { color: var(--rojo-fill); }
+
+        #icono-enemigo {
+            font-size: 1.8rem;
+            cursor: pointer;
+            margin-right: 8px;
+            display: inline-block;
+        }
+        #icono-enemigo:hover { transform: scale(1.15); }
+
+        /* ===== Modal genérico + form-modal (mismo patrón que combate.html/enemigos.html) ===== */
+        .form-modal label {
+            display: block;
+            font-weight: bold;
+            font-size: 0.85rem;
+            margin: 12px 0 4px 0;
+        }
+
+        .form-modal input, .form-modal textarea, .form-modal select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px 10px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        .form-modal textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .form-modal .campos-dano {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+        }
+
+        .form-modal .campos-dano label {
+            text-align: center;
+            margin: 0 0 4px 0;
+            font-size: 0.75rem;
+        }
+
+        .form-modal .campos-dano input, .form-modal .campos-dano select {
+            text-align: center;
+        }
+
+        .form-modal .fila-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .form-modal .check-mas-dano {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 14px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .form-modal .check-mas-dano input { width: auto; }
+
+        .bloque-dano-extra {
+            border-top: 1px dashed var(--border-color);
+            margin-top: 10px;
+            padding-top: 10px;
+        }
+
+        .bloque-separado {
+            border-top: 1px dashed var(--border-color);
+            margin-top: 14px;
+            padding-top: 10px;
+        }
+
+        .hp-inputs-bloque {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Badge de usos/disponibles por turno (verde = se puede usar, rojo = agotado) */
+        .skill-mod.badge-usos {
+            background-color: var(--verde-fill);
+            color: white;
+        }
+        .skill-mod.badge-usos.agotado { background-color: var(--rojo-fill); }
+        .skill-mod.badge-usos.parcial { background-color: var(--amarillo-fill); color: #3e2723; }
+
+        .fila-lista-badges {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+        .fila-lista-badges .skill-mod {
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        #lista-modal-contenido .skill-btn { width: 100%; margin-bottom: 8px; }
+        #lista-modal-contenido .skill-btn.fila-agotada { opacity: 0.55; }
+
+        #detalle-usar-btn:disabled {
+            background-color: var(--text-muted);
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+
+        #bloque-consumo {
+            border-top: 1px dashed var(--border-color);
+            margin-top: 14px;
+            padding-top: 10px;
+        }
+
+        .modal-acciones {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-acciones.una-columna {
+            grid-template-columns: 1fr;
+        }
+
+        .modal-acciones button {
+            padding: 10px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+        }
+
+        .btn-cancelar { background-color: var(--text-muted); }
+        .btn-confirmar { background-color: var(--accent-color); }
+        .btn-peligro { background-color: var(--rojo-fill); }
+
+        .lista-vacia {
+            color: var(--text-muted);
+            font-style: italic;
+            font-size: 0.9rem;
+            padding: 4px 0 12px 0;
+            text-align: center;
+        }
+
+        .btn-agregar-global {
+            display: block;
+            width: 100%;
+            margin: 4px 0 24px 0;
+            padding: 14px;
+            border: 2px dashed var(--accent-color);
+            border-radius: var(--border-radius);
+            background: none;
+            color: var(--accent-color);
+            font-weight: bold;
+            font-size: 1.05rem;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .btn-agregar-global:hover {
+            background-color: var(--accent-color);
+            color: white;
+            border-style: solid;
+        }
+
+        /* ===== Filas dentro del modal-lista (una por entrada, usado desde el menú de turno) ===== */
+        .fila-lista-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            gap: 10px;
+            text-align: left;
+        }
+
+        /* ===== Badges (usados tanto en las cards inline como en el modal de detalle) ===== */
+        .entrada-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 8px 0;
+        }
+
+        .entrada-badges .skill-mod {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        #detalle-desc, #detalle-efecto {
+            white-space: pre-line;
+            line-height: 1.5;
+        }
+
+        #detalle-efecto-cont { margin-top: 10px; }
+        #detalle-efecto-cont strong { color: var(--accent-color); }
+
+        /* ===== Cards inline de cada entrada dentro de las 5 secciones ===== */
+        .entrada-item {
+            background-color: var(--btn-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .entrada-item:hover {
+            background-color: var(--bg-color);
+            border-color: var(--accent-color);
+        }
+
+        .entrada-item-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .entrada-item-header h4 {
+            margin: 0;
+            color: var(--accent-color);
+        }
+
+        .entrada-item-botones {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .entrada-item-botones button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.05rem;
+            padding: 2px 4px;
+            line-height: 1;
+            color: var(--text-muted);
+        }
+
+        .entrada-item-botones button:hover { color: var(--accent-color); }
+        .entrada-item-botones .entrada-borrar:hover { color: var(--rojo-fill); }
+
+        .entrada-item p {
+            margin: 0;
+            white-space: pre-line;
+            line-height: 1.5;
+        }
+
+        .entrada-item p strong { color: var(--accent-color); }
+
+        /* ===== Modal de confirmación genérico ===== */
+        #confirmar-modal .modal-content { text-align: center; }
+        #confirmar-mensaje { font-size: 1.05rem; margin: 10px 0 20px 0; line-height: 1.5; }
+
+        /* Vida/CA/Velocidad/Iniciativa/Acciones/Legendarias son clickeables como en la hoja de jugador */
+        #stats-grid .skill-btn { cursor: pointer; }
+        #stats-grid .skill-btn:hover { background-color: var(--accent-color); color: white; }
+
+        /* Modificadores: solo lectura, sin hover de botón */
+        #mods-grid .skill-btn { cursor: default; }
+        #mods-grid .skill-btn:hover {
+            background-color: var(--btn-bg);
+            color: var(--text-color);
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* ===== Menú flotante de turno (mismo patrón que personaje.html) ===== */
+        #turno-fab { position: fixed; bottom: 30px; right: 30px; z-index: 90; }
+        #turno-toggle {
+            width: 60px; height: 60px; border-radius: 50%;
+            background-color: var(--accent-color); color: white; border: none;
+            cursor: pointer; font-size: 1.8rem; box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        #turno-panel {
+            display: none; position: absolute; bottom: 75px; right: 0; width: 280px;
+            background-color: var(--card-bg); border: 2px solid var(--accent-color);
+            border-radius: var(--border-radius); padding: 15px; box-shadow: 0 5px 25px rgba(0,0,0,0.3);
+        }
+        #turno-panel h4 {
+            margin: 0 0 12px 0; color: var(--accent-color); text-align: center;
+            text-transform: uppercase; letter-spacing: 1px; font-size: 1rem;
+        }
+        #turno-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 12px; }
+        .turno-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 12px; background-color: var(--btn-bg); border: 1px solid var(--border-color);
+            border-radius: var(--border-radius); cursor: pointer; font-size: 0.95rem; color: var(--text-color);
+            width: 100%; font-family: inherit;
+        }
+        .turno-valor {
+            font-weight: bold; padding: 2px 10px; border-radius: 4px;
+            background-color: var(--verde-fill); color: white;
+        }
+        .turno-valor.agotado { background-color: var(--rojo-fill); }
+        .turno-valor.parcial { background-color: var(--amarillo-fill); color: #3e2723; }
+        #turno-reset { width: 100%; padding: 10px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <button type="button" id="btn-tema" class="btn-tema" title="Cambiar tema">🌙</button>
+    <script>
+        // Toggle de tema claro/oscuro (mismo patrón en todas las páginas de la app).
+        (function () {
+            var btn = document.getElementById('btn-tema');
+            function actualizarIconoTema() {
+                var oscuro = document.documentElement.getAttribute('data-theme') === 'dark';
+                btn.textContent = oscuro ? '☀️' : '🌙';
+                btn.title = oscuro ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro';
+            }
+            actualizarIconoTema();
+            btn.addEventListener('click', function () {
+                var oscuro = document.documentElement.getAttribute('data-theme') === 'dark';
+                if (oscuro) {
+                    document.documentElement.removeAttribute('data-theme');
+                    localStorage.setItem('tema', 'claro');
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    localStorage.setItem('tema', 'oscuro');
+                }
+                actualizarIconoTema();
+            });
+        })();
+    </script>
+    <div class="container">
+        <header>
+            <h1><span id="icono-enemigo" title="Cambiar ícono">👹</span><span id="nombre-texto">Enemigo</span></h1>
+            <div class="header-acciones">
+                <a href="enemigos.html">← Volver a Enemigos</a>
+                <button type="button" id="btn-borrar-enemigo" class="btn-borrar-enemigo">🗑️ Borrar enemigo</button>
+            </div>
+        </header>
+
+        <section class="skills-container">
+            <h2>Estadísticas</h2>
+            <div class="skills-grid" id="stats-grid"></div>
+        </section>
+
+        <br>
+
+        <section class="skills-container">
+            <h2>Modificadores</h2>
+            <div class="skills-grid" id="mods-grid"></div>
+        </section>
+
+        <br>
+
+        <button type="button" id="btn-agregar-global" class="btn-agregar-global">+ Agregar</button>
+
+        <details class="skills-container" open>
+            <summary><h2>Habilidades / Pasivas</h2></summary>
+            <div class="contenido-plegable">
+                <div id="lista-habilidades"></div>
+            </div>
+        </details>
+
+        <br>
+
+        <details class="skills-container" open>
+            <summary><h2>Acciones</h2></summary>
+            <div class="contenido-plegable">
+                <div id="lista-acciones"></div>
+            </div>
+        </details>
+
+        <br>
+
+        <details class="skills-container">
+            <summary><h2>Acciones Bonus</h2></summary>
+            <div class="contenido-plegable">
+                <div id="lista-accionesBonus"></div>
+            </div>
+        </details>
+
+        <br>
+
+        <details class="skills-container">
+            <summary><h2>Reacciones</h2></summary>
+            <div class="contenido-plegable">
+                <div id="lista-reacciones"></div>
+            </div>
+        </details>
+
+        <br>
+
+        <details class="skills-container">
+            <summary><h2>Acciones Legendarias</h2></summary>
+            <div class="contenido-plegable">
+                <div id="lista-accionesLegendarias"></div>
+            </div>
+        </details>
+    </div>
+
+    <!-- ===== Menú flotante de turno (igual que en la hoja de jugador) ===== -->
+    <div id="turno-fab">
+        <button id="turno-toggle" title="Turno del enemigo">⚔️</button>
+        <div id="turno-panel">
+            <h4>Turno</h4>
+            <div id="turno-grid">
+                <button type="button" class="turno-item" data-tipo="accion">
+                    <span>Acción</span>
+                    <span class="turno-valor" id="turno-valor-accion">1 / 1</span>
+                </button>
+                <button type="button" class="turno-item" data-tipo="bonus">
+                    <span>Acción Adicional</span>
+                    <span class="turno-valor" id="turno-valor-bonus">1 / 1</span>
+                </button>
+                <button type="button" class="turno-item" data-tipo="reaccion">
+                    <span>Reacción</span>
+                    <span class="turno-valor" id="turno-valor-reaccion">1 / 1</span>
+                </button>
+                <button type="button" class="turno-item" data-tipo="legendaria" id="turno-item-legendaria" style="display: none;">
+                    <span>Acciones Legendarias</span>
+                    <span class="turno-valor" id="turno-valor-legendaria">3 / 3</span>
+                </button>
+            </div>
+            <button type="button" id="turno-reset" class="hp-btn hp-heal">🔄 Terminé mi turno</button>
+        </div>
+    </div>
+
+    <!-- ===== Modal de Vida ===== -->
+    <div id="hp-modal" class="modal">
+        <div class="modal-content form-modal">
+            <span class="close-btn" data-close="hp-modal">&times;</span>
+            <h3 id="hp-modal-title" style="color: var(--accent-color); margin-top: 0; text-align: center;">Vida</h3>
+            <div id="hp-display" style="text-align: center; font-size: 2rem; font-weight: bold; margin: 15px 0; color: var(--accent-color);"></div>
+            <div id="hp-bar-container" style="background-color: #d7ccc8; border-radius: 10px; height: 20px; overflow: hidden; margin-bottom: 20px;">
+                <div id="hp-bar-fill" style="background-color: var(--vida-full-fill); height: 100%; transition: width 0.3s ease, background-color 0.3s ease;"></div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <button class="hp-btn hp-damage" data-amount="-1">-1 HP</button>
+                <button class="hp-btn hp-heal" data-amount="1">+1 HP</button>
+                <button class="hp-btn hp-damage" data-amount="-5">-5 HP</button>
+                <button class="hp-btn hp-heal" data-amount="5">+5 HP</button>
+                <button class="hp-btn hp-damage" data-max-amount="-1">-1 Vida Máx.</button>
+                <button class="hp-btn hp-heal" data-max-amount="1">+1 Vida Máx.</button>
+            </div>
+
+            <!-- Daño / Curación tipeados: se aplican de una (botón o Enter). -->
+            <div class="hp-inputs-bloque">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div>
+                        <label for="hp-input-danio" style="color: #c62828; margin-top: 0;">Daño</label>
+                        <input type="number" id="hp-input-danio" min="0" value="0" inputmode="numeric">
+                    </div>
+                    <div>
+                        <label for="hp-input-cura" style="color: #2e7d32; margin-top: 0;">Curación</label>
+                        <input type="number" id="hp-input-cura" min="0" value="0" inputmode="numeric">
+                    </div>
+                </div>
+                <button type="button" id="hp-aplicar-btn" class="hp-btn" style="width: 100%; margin-top: 10px; background-color: var(--accent-color); color: white;">Aplicar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Modal de CA ===== -->
+    <div id="ca-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" data-close="ca-modal">&times;</span>
+            <h3 style="color: var(--accent-color); margin-top: 0; text-align: center;">Clase de Armadura</h3>
+            <div id="ca-display" style="text-align: center; font-size: 3rem; font-weight: bold; margin: 20px 0; color: var(--accent-color);"></div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+                <button class="hp-btn hp-damage" data-ca-amount="-1">-1</button>
+                <button class="hp-btn hp-heal" data-ca-amount="1">+1</button>
+                <button class="hp-btn hp-damage" data-ca-amount="-5">-5</button>
+                <button class="hp-btn hp-heal" data-ca-amount="5">+5</button>
+            </div>
+            <button type="button" id="ca-reset" class="hp-btn" style="width: 100%; background-color: var(--accent-color); color: white;">Restaurar valor original</button>
+        </div>
+    </div>
+
+    <!-- ===== Modal genérico (stepper ±1/±5, igual patrón que Vida/CA) para Velocidad / Iniciativa / Acciones por turno ===== -->
+    <div id="valor-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" data-close="valor-modal">&times;</span>
+            <h3 id="valor-modal-title" style="color: var(--accent-color); margin-top: 0; text-align: center;">Editar</h3>
+            <div id="valor-display" style="text-align: center; font-size: 2.5rem; font-weight: bold; margin: 20px 0; color: var(--accent-color);"></div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <button type="button" class="hp-btn hp-damage" data-valor-amount="-1">-1</button>
+                <button type="button" class="hp-btn hp-heal" data-valor-amount="1">+1</button>
+                <button type="button" class="hp-btn hp-damage" data-valor-amount="-5">-5</button>
+                <button type="button" class="hp-btn hp-heal" data-valor-amount="5">+5</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Modal para cambiar el ícono (desplegable + opción personalizada) ===== -->
+    <div id="icono-modal" class="modal">
+        <div class="modal-content form-modal">
+            <span class="close-btn" data-close="icono-modal">&times;</span>
+            <h3 style="color: var(--accent-color); margin-top: 0;">Cambiar ícono</h3>
+            <form id="form-icono">
+                <select id="icono-select">
+                    <option value="👹">👹 Ogro / Demonio</option>
+                    <option value="👺">👺 Trasgo / Goblin</option>
+                    <option value="🧌">🧌 Trol</option>
+                    <option value="💀">💀 Esqueleto / No-muerto</option>
+                    <option value="🧟">🧟 Zombie</option>
+                    <option value="👻">👻 Fantasma / Espectro</option>
+                    <option value="🐉">🐉 Dragón</option>
+                    <option value="🐲">🐲 Bestia dracónica</option>
+                    <option value="🕷️">🕷️ Araña</option>
+                    <option value="🦂">🦂 Escorpión</option>
+                    <option value="🐍">🐍 Serpiente</option>
+                    <option value="🐺">🐺 Lobo</option>
+                    <option value="🐗">🐗 Jabalí</option>
+                    <option value="🦇">🦇 Murciélago</option>
+                    <option value="🦖">🦖 Bestia grande</option>
+                    <option value="🦁">🦁 Bestia felina</option>
+                    <option value="🐻">🐻 Oso</option>
+                    <option value="🦅">🦅 Bestia voladora</option>
+                    <option value="🐸">🐸 Bestia pequeña</option>
+                    <option value="🐀">🐀 Alimaña</option>
+                    <option value="🦟">🦟 Enjambre</option>
+                    <option value="🐙">🐙 Aberración</option>
+                    <option value="👁️">👁️ Ojo / Aberración</option>
+                    <option value="🔥">🔥 Elemental de Fuego</option>
+                    <option value="❄️">❄️ Elemental de Hielo</option>
+                    <option value="⚡">⚡ Elemental de Rayo</option>
+                    <option value="🪨">🪨 Gólem / Roca</option>
+                    <option value="🧙">🧙 Humanoide (caster)</option>
+                    <option value="🗡️">🗡️ Humanoide (guerrero)</option>
+                    <option value="🏹">🏹 Humanoide (arquero)</option>
+                    <option value="👑">👑 Jefe / Boss</option>
+                    <option value="__custom__">🖊️ Personalizado...</option>
+                </select>
+                <input type="text" id="icono-custom" placeholder="Pegá tu emoji acá" maxlength="4" style="display:none; margin-top: 8px;">
+                <div class="modal-acciones">
+                    <button type="button" class="btn-cancelar" data-close="icono-modal">Cancelar</button>
+                    <button type="submit" class="btn-confirmar">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== Modal para configurar Acciones Legendarias (checkbox + stepper de cantidad por ronda) ===== -->
+    <div id="legendarias-modal" class="modal">
+        <div class="modal-content form-modal">
+            <span class="close-btn" data-close="legendarias-modal">&times;</span>
+            <h3 style="color: var(--accent-color); margin-top: 0;">Acciones Legendarias</h3>
+            <label class="check-mas-dano">
+                <input type="checkbox" id="leg-check">
+                ¿Tiene acciones legendarias?
+            </label>
+            <div id="leg-cant-cont" style="display: none; margin-top: 14px;">
+                <label style="text-align: center;">¿Cuántas por ronda?</label>
+                <div id="leg-cant-display" style="text-align: center; font-size: 2rem; font-weight: bold; margin: 8px 0 14px 0; color: var(--accent-color);"></div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <button type="button" class="hp-btn hp-damage" data-leg-amount="-1">-1</button>
+                    <button type="button" class="hp-btn hp-heal" data-leg-amount="1">+1</button>
+                    <button type="button" class="hp-btn hp-damage" data-leg-amount="-5">-5</button>
+                    <button type="button" class="hp-btn hp-heal" data-leg-amount="5">+5</button>
+                </div>
+            </div>
+            <div class="modal-acciones una-columna">
+                <button type="button" class="btn-cancelar" data-close="legendarias-modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Modal para agregar/editar una entrada (Habilidad/Acción/Acción Bonus/Reacción/Acción Legendaria) ===== -->
+    <div id="entrada-modal" class="modal">
+        <div class="modal-content form-modal">
+            <span class="close-btn" data-close="entrada-modal">&times;</span>
+            <h3 id="entrada-modal-titulo" style="color: var(--accent-color); margin-top: 0;">Agregar</h3>
+            <form id="form-entrada">
+                <label for="entrada-tipo">Tipo</label>
+                <select id="entrada-tipo" required>
+                    <option value="habilidades">Habilidad / Pasiva</option>
+                    <option value="acciones">Acción</option>
+                    <option value="accionesBonus">Acción Adicional</option>
+                    <option value="reacciones">Reacción</option>
+                    <option value="accionesLegendarias">Acción Legendaria</option>
+                </select>
+
+                <label for="entrada-nombre">Nombre</label>
+                <input type="text" id="entrada-nombre" required>
+
+                <div class="fila-2">
+                    <div>
+                        <label for="entrada-bono-ataque">Bono al d20 (ataque)</label>
+                        <input type="number" id="entrada-bono-ataque" placeholder="ej: 7">
+                    </div>
+                    <div>
+                        <label for="entrada-alcance">Alcance / Rango</label>
+                        <input type="text" id="entrada-alcance" placeholder="ej: cuerpo a cuerpo 5 ft">
+                    </div>
+                </div>
+
+                <label style="margin-top: 14px;">Daño — formato AdB+C</label>
+                <div class="campos-dano">
+                    <div>
+                        <label for="entrada-dano-cant">A (cant.)</label>
+                        <input type="number" id="entrada-dano-cant" min="0" value="0">
+                    </div>
+                    <div>
+                        <label for="entrada-dano-dado">B (dado)</label>
+                        <select id="entrada-dano-dado">
+                            <option value="">—</option>
+                            <option value="4">4</option>
+                            <option value="6">6</option>
+                            <option value="8">8</option>
+                            <option value="10">10</option>
+                            <option value="12">12</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="entrada-dano-extra">C (extra)</label>
+                        <input type="number" id="entrada-dano-extra" value="0">
+                    </div>
+                </div>
+                <select id="entrada-tipo-dano" style="margin-top: 8px;">
+                    <option value="">Tipo de daño —</option>
+                    <option value="cortante">Cortante</option>
+                    <option value="perforante">Perforante</option>
+                    <option value="contundente">Contundente</option>
+                    <option value="ácido">Ácido</option>
+                    <option value="frío">Frío</option>
+                    <option value="fuego">Fuego</option>
+                    <option value="fuerza">Fuerza</option>
+                    <option value="necrótico">Necrótico</option>
+                    <option value="veneno">Veneno</option>
+                    <option value="psíquico">Psíquico</option>
+                    <option value="radiante">Radiante</option>
+                    <option value="rayo">Rayo</option>
+                    <option value="trueno">Trueno</option>
+                </select>
+
+                <label class="check-mas-dano">
+                    <input type="checkbox" id="entrada-mas-dano-check">
+                    + Más daño (ej: un segundo tipo de daño en el mismo golpe)
+                </label>
+
+                <div id="bloque-dano-extra" class="bloque-dano-extra" style="display: none;">
+                    <div class="campos-dano">
+                        <div>
+                            <label for="entrada-dano2-cant">A (cant.)</label>
+                            <input type="number" id="entrada-dano2-cant" min="0" value="0">
+                        </div>
+                        <div>
+                            <label for="entrada-dano2-dado">B (dado)</label>
+                            <select id="entrada-dano2-dado">
+                                <option value="">—</option>
+                                <option value="4">4</option>
+                                <option value="6">6</option>
+                                <option value="8">8</option>
+                                <option value="10">10</option>
+                                <option value="12">12</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="entrada-dano2-extra">C (extra)</label>
+                            <input type="number" id="entrada-dano2-extra" value="0">
+                        </div>
+                    </div>
+                    <select id="entrada-tipo-dano2" style="margin-top: 8px;">
+                        <option value="">Tipo de daño —</option>
+                        <option value="cortante">Cortante</option>
+                        <option value="perforante">Perforante</option>
+                        <option value="contundente">Contundente</option>
+                        <option value="ácido">Ácido</option>
+                        <option value="frío">Frío</option>
+                        <option value="fuego">Fuego</option>
+                        <option value="fuerza">Fuerza</option>
+                        <option value="necrótico">Necrótico</option>
+                        <option value="veneno">Veneno</option>
+                        <option value="psíquico">Psíquico</option>
+                        <option value="radiante">Radiante</option>
+                        <option value="rayo">Rayo</option>
+                        <option value="trueno">Trueno</option>
+                    </select>
+                </div>
+
+                <div id="bloque-multiataque" class="bloque-separado" style="display: none;">
+                    <label class="check-mas-dano" style="margin-top: 0;">
+                        <input type="checkbox" id="entrada-multi-check">
+                        Es el Multiataque (define cuántas Acciones tiene por turno)
+                    </label>
+                    <div id="entrada-multi-cant-cont" style="display: none;">
+                        <label for="entrada-multi-cant">Cantidad de ataques por turno</label>
+                        <input type="number" id="entrada-multi-cant" min="2" value="2">
+                    </div>
+                </div>
+
+                <div id="bloque-consumo" style="display: none;">
+                    <label for="entrada-consumo" id="entrada-consumo-label">Consume cuántas Acciones</label>
+                    <input type="number" id="entrada-consumo" min="1" value="1">
+                </div>
+
+                <div id="bloque-usos" class="bloque-separado" style="display: none;">
+                    <label for="entrada-usos">Usos máximos por turno (vacío = sin límite propio)</label>
+                    <input type="number" id="entrada-usos" min="1" placeholder="ej: 1 para la Cola, 2 para el Mordisco">
+                </div>
+
+                <label for="entrada-desc">Descripción</label>
+                <textarea id="entrada-desc" placeholder="Descripción general del ataque, habilidad o efecto."></textarea>
+
+                <label for="entrada-efecto">Efecto adicional (opcional)</label>
+                <textarea id="entrada-efecto" placeholder="Ej: El objetivo debe superar una TS de Constitución CD 15 o queda Envenenado durante 1 minuto."></textarea>
+
+                <div class="modal-acciones">
+                    <button type="button" class="btn-cancelar" data-close="entrada-modal">Cancelar</button>
+                    <button type="submit" class="btn-confirmar" id="entrada-submit-btn">Confirmar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== Modal: lista de entradas de una categoría (se abre desde el menú de turno) ===== -->
+    <div id="lista-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" data-close="lista-modal">&times;</span>
+            <h3 id="lista-modal-titulo" style="color: var(--accent-color); margin-top: 0;">Categoría</h3>
+            <div id="lista-modal-contenido"></div>
+        </div>
+    </div>
+
+    <!-- ===== Modal: detalle de una entrada (solo lectura, para consultar rápido en combate) ===== -->
+    <div id="detalle-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" data-close="detalle-modal">&times;</span>
+            <h3 id="detalle-nombre" style="color: var(--accent-color); margin-top: 0;">Nombre</h3>
+            <div id="detalle-badges" class="entrada-badges"></div>
+            <p id="detalle-desc"></p>
+            <p id="detalle-efecto-cont" style="display: none;"><strong>Efecto adicional:</strong> <span id="detalle-efecto"></span></p>
+            <div class="modal-acciones una-columna" id="detalle-modal-acciones">
+                <button type="button" id="detalle-usar-btn" class="btn-confirmar">Usar</button>
+                <button type="button" class="btn-cancelar" data-close="detalle-modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Modal de confirmación genérico (reemplaza confirm()/alert() nativos) ===== -->
+    <div id="confirmar-modal" class="modal">
+        <div class="modal-content">
+            <h3 style="color: var(--accent-color); margin-top: 0;">¿Estás seguro?</h3>
+            <p id="confirmar-mensaje"></p>
+            <div class="modal-acciones">
+                <button type="button" id="confirmar-no" class="btn-cancelar">No</button>
+                <button type="button" id="confirmar-si" class="btn-peligro">Sí, borrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="enemigos-comun.js"></script>
+    <script src="enemigo.js"></script>
+</body>
+</html>
