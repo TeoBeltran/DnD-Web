@@ -6,6 +6,7 @@
 // ==========================================================
 
 import { ICONOS_PERSONAJE, rutaJsonPersonaje } from "./Scripts/Datos/Constantes.js";
+import { cargarPersonaje } from "./Scripts/Core/Personajes.js";
 import {
     calcularProficiencia,
     formatMod,
@@ -700,8 +701,7 @@ async function asegurarDataCargada() {
     await Promise.all(ids.map(async id => {
         if (dataCache[id]) return;
         try {
-            const resp = await fetch(rutaJsonPersonaje(id));
-            dataCache[id] = await resp.json();
+            dataCache[id] = (await cargarPersonaje(id)).datos;
             console.log(`[combate] cargado ${rutaJsonPersonaje(id)} OK`);
         } catch (e) {
             console.error(`[combate] NO se pudo cargar ${rutaJsonPersonaje(id)}`, e);
@@ -717,8 +717,7 @@ async function agregarPersonajesJson(ids) {
         let data = dataCache[id];
         if (!data) {
             try {
-                const resp = await fetch(rutaJsonPersonaje(id));
-                data = await resp.json();
+                data = (await cargarPersonaje(id)).datos;
                 dataCache[id] = data;
             } catch (e) {
                 mostrarAviso(`No pude cargar ${rutaJsonPersonaje(id)}`);

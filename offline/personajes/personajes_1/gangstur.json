@@ -52,7 +52,7 @@
     },
     {
       "nombre": "Nivel",
-      "valor": "7"
+      "valor": "9"
     },
     {
       "nombre": "CA",
@@ -338,28 +338,7 @@
     }
   ],
   "hechizos": {
-    "ranuras": [
-      {
-        "nivel": "Nivel 1",
-        "cantidad": "0",
-        "recupera": "corto"
-      },
-      {
-        "nivel": "Nivel 2",
-        "cantidad": "0",
-        "recupera": "corto"
-      },
-      {
-        "nivel": "Nivel 3",
-        "cantidad": "0",
-        "recupera": "corto"
-      },
-      {
-        "nivel": "Nivel 4",
-        "cantidad": "2",
-        "recupera": "corto"
-      }
-    ],
+    "lanzador": "pacto",
     "lista": [
       {
         "nivel": "CANTRIPS",

@@ -49,7 +49,15 @@
     ]
   },
   "vidaFormula": {
-    "tiradas": [5, 5, 5, 5, 5, 5, 5]
+    "tiradas": [
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5
+    ]
   },
   "estadisticas": [
     {
@@ -58,7 +66,7 @@
     },
     {
       "nombre": "Nivel",
-      "valor": "8"
+      "valor": "9"
     },
     {
       "nombre": "CA",
@@ -184,7 +192,9 @@
     {
       "nombre": "🤼 Golpe Desarmado: Grapple o Shove (2024)",
       "desc": "En vez de golpear por daño, podés usar este Unarmed Strike para intentar <strong>Grapple</strong> (Agarrar) o <strong>Shove</strong> (Empujar/Derribar) a la criatura objetivo. Usá tu <strong>mod. de DEX</strong> en vez de STR tanto para la tirada de contienda como para el DC de la salvación.",
-      "disparadores": { "arma": "Golpe Desarmado (Unarmed Strike)" }
+      "disparadores": {
+        "arma": "Golpe Desarmado (Unarmed Strike)"
+      }
     },
     {
       "nombre": "🖤 Eldritch Claw Tattoo",

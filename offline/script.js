@@ -38,6 +38,8 @@ import {
     validarArmaduraPorClase
 } from "./Scripts/Core/Util.js";
 
+import { cargarPersonaje, registrarCambioCantidad } from "./Scripts/Core/Personajes.js";
+
 let modal, modalTitle, modalDesc, closeBtn, modalActions, useSpellBtn, modalContentPrincipal;
 
 // Estado global
@@ -244,8 +246,8 @@ function bonoDanoDeTogglesActivos(item) {
     return detalles;
 }
 
-function guardarInventario() {
-    localStorage.setItem(STORAGE_PREFIX + 'inventario', JSON.stringify(inventarioState));
+function guardarInventario(item, delta) {
+    if (item && delta) registrarCambioCantidad(personajeId, item.nombre, delta);
 }
 
 function guardarTurnoEstado() {
@@ -1168,28 +1170,10 @@ function aplicarBackground(background, equipoData) {
 
 // === Inventario ===
 
+// Las cantidades del inventario son COMPARTIDAS: vienen de Supabase (la misma ficha que ve el modo
+// Online) y cada suma/resta se manda con registrarCambioCantidad(). Ya no se guardan por dispositivo.
 function cargarInventario(inventarioJSON) {
-    const guardado = localStorage.getItem(STORAGE_PREFIX + 'inventario');
-    if (guardado) {
-        try {
-            inventarioState = JSON.parse(guardado);
-            // Sincronizar con JSON: agregar items nuevos del JSON que no estén en localStorage
-            inventarioJSON.forEach(itemJSON => {
-                const existe = inventarioState.find(i => i.nombre === itemJSON.nombre);
-                if (!existe) {
-                    inventarioState.push({ ...itemJSON });
-                } else {
-                    // Actualizar peso/desc del JSON pero mantener cantidad del localStorage
-                    existe.peso = itemJSON.peso;
-                    existe.desc = itemJSON.desc;
-                }
-            });
-        } catch(e) {
-            inventarioState = inventarioJSON.map(i => ({ ...i }));
-        }
-    } else {
-        inventarioState = inventarioJSON.map(i => ({ ...i }));
-    }
+    inventarioState = inventarioJSON.map(i => ({ ...i }));
 }
 
 function renderInventarioLista() {
@@ -1253,8 +1237,9 @@ function usarItemInventario(item) {
         mostrarToast(r.mensaje, 'warning');
         return;
     }
+    const antes = item.cantidad;
     item.cantidad = Math.max(0, item.cantidad - 1);
-    guardarInventario();
+    guardarInventario(item, item.cantidad - antes);
     document.getElementById('inv-item-cantidad-actual').textContent = item.cantidad;
     renderInventarioLista();
     recalcularPesoYVelocidad(window._equipoData);
@@ -1278,8 +1263,9 @@ function aplicarCambioInventario() {
     if (!itemInventarioActual) return;
     const nuevaCantidad = Math.max(0, itemInventarioActual.cantidad + cantidadInventarioPendiente);
     const cantidad = cantidadInventarioPendiente;
+    const deltaReal = nuevaCantidad - itemInventarioActual.cantidad;
     itemInventarioActual.cantidad = nuevaCantidad;
-    guardarInventario();
+    guardarInventario(itemInventarioActual, deltaReal);
     document.getElementById('inv-item-cantidad-actual').textContent = nuevaCantidad;
     renderInventarioLista();
     if (cantidad < 0) {
@@ -2063,9 +2049,9 @@ async function init() {
     modalActions = document.getElementById('modal-actions');
     useSpellBtn = document.getElementById('use-spell-btn');
 
-    // personajes/personajes_1/<id>.json o personajes/gabi_DM/<nombre>.json (ver Constantes.js)
-    const response = await fetch(rutaJsonPersonaje(personajeId));
-    const data = await response.json();
+    // Supabase → última copia bajada en este dispositivo → .json de personajes/personajes_1/
+    // (ver Scripts/Core/Personajes.js). Lo que depende del nivel ya viene calculado.
+    const { datos: data } = await cargarPersonaje(personajeId);
 
     data.personaje.improvements = data.improvements;
 
@@ -2177,15 +2163,26 @@ async function init() {
         ranurasOriginales[r.nivel] = r.cantidad;
         ranurasInfo[r.nivel] = r.recupera || 'largo'; // Default: largo si no está definido
     });
+    // Si cambió el máximo de alguna ranura (ej. el personaje subió de nivel), las disponibles
+    // suben/bajan lo mismo que el máximo. 'ranurasMaximas' guarda el máximo de la carga anterior;
+    // si no existe (primera carga con este sistema) se arranca con todas llenas.
     const guardadas = localStorage.getItem(STORAGE_PREFIX + 'ranurasHechizos');
-    if (guardadas) {
+    let maximasAnteriores = null;
+    try { maximasAnteriores = JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'ranurasMaximas')); } catch (e) { maximasAnteriores = null; }
+    if (guardadas && maximasAnteriores) {
         ranurasState = JSON.parse(guardadas);
         data.hechizos.ranuras.forEach(r => {
-            if (!(r.nivel in ranurasState)) ranurasState[r.nivel] = r.cantidad;
+            const max = parseInt(r.cantidad) || 0;
+            const antes = parseInt(maximasAnteriores[r.nivel]) || 0;
+            const actual = r.nivel in ranurasState ? (parseInt(ranurasState[r.nivel]) || 0) : antes;
+            ranurasState[r.nivel] = String(Math.max(0, Math.min(max, actual + (max - antes))));
         });
+        Object.keys(ranurasState).forEach(k => { if (!(k in ranurasOriginales)) delete ranurasState[k]; });
     } else {
         ranurasState = { ...ranurasOriginales };
     }
+    localStorage.setItem(STORAGE_PREFIX + 'ranurasMaximas', JSON.stringify(ranurasOriginales));
+    guardarRanuras();
 
     // Restaurar Familiar/Steed activo (si había uno). Los datos completos (ataques, CA, etc.)
     // se vuelven a buscar en el JSON por su "id", solo la vida actual se guarda en localStorage.

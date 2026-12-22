@@ -120,6 +120,15 @@
                 <div class="personaje-nombre">Enemigos</div>
             `;
             grid.appendChild(enemigos);
+
+            const personajesDM = document.createElement('a');
+            personajesDM.href = 'personajes-dm.html';
+            personajesDM.className = 'personaje-card personaje-card-extras';
+            personajesDM.innerHTML = `
+                <div class="personaje-icon">📜</div>
+                <div class="personaje-nombre">Personajes (DM)</div>
+            `;
+            grid.appendChild(personajesDM);
         }
 
         function mostrarGrid() {

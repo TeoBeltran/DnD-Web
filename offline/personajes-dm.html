@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personajes (DM) - DnD 5e</title>
+    <link rel="stylesheet" href="estilos-menu.css">
+    <style>
+        [hidden] { display: none !important; }
+        .dm-panel { max-width: 860px; margin: 0 auto; }
+        .dm-barra { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 16px; color: var(--text-muted); }
+        .dm-boton { background: var(--accent-color); color: #fff; border: none; border-radius: var(--border-radius); padding: 10px 16px; font: inherit; font-weight: 700; cursor: pointer; }
+        .dm-boton:hover { background: var(--accent-hover); }
+        .dm-boton:disabled { opacity: .5; cursor: default; }
+        .dm-boton-sec { background: transparent; color: var(--accent-color); border: 1px solid var(--accent-color); }
+        .dm-boton-sec:hover { background: var(--card-bg); }
+        .dm-tabla { width: 100%; border-collapse: collapse; background: var(--card-bg); border-radius: var(--border-radius); overflow: hidden; }
+        .dm-tabla th, .dm-tabla td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        .dm-tabla td:last-child { text-align: right; white-space: nowrap; }
+        .dm-tabla .dm-falta { color: var(--text-muted); font-style: italic; }
+        .dm-aviso { margin: 12px 0; padding: 10px 14px; border-radius: var(--border-radius); background: var(--card-bg); border: 1px solid var(--border-color); }
+        .dm-aviso.error { border-color: #b3261e; color: #b3261e; }
+        .dm-editor textarea { width: 100%; min-height: 60vh; box-sizing: border-box; font: 13px/1.45 Consolas, "Courier New", monospace; padding: 12px; border: 1px solid var(--border-color); border-radius: var(--border-radius); background: var(--bg-color); color: var(--text-color); }
+        .dm-editor-botones { display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px; }
+        @media (max-width: 600px) { .dm-tabla th:nth-child(4), .dm-tabla td:nth-child(4) { display: none; } }
+    </style>
+    <script>
+        // Aplica el tema guardado ANTES de pintar la página (evita el flash del tema por defecto).
+        (function () {
+            try {
+                if (localStorage.getItem('tema') === 'oscuro') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+</head>
+<body>
+    <button type="button" id="btn-tema" class="btn-tema" title="Cambiar tema">🌙</button>
+    <script>
+        // Toggle de tema claro/oscuro (mismo patrón en todas las páginas de la app).
+        (function () {
+            var btn = document.getElementById('btn-tema');
+            function actualizarIconoTema() {
+                var oscuro = document.documentElement.getAttribute('data-theme') === 'dark';
+                btn.textContent = oscuro ? '☀️' : '🌙';
+                btn.title = oscuro ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro';
+            }
+            actualizarIconoTema();
+            btn.addEventListener('click', function () {
+                var oscuro = document.documentElement.getAttribute('data-theme') === 'dark';
+                if (oscuro) {
+                    document.documentElement.removeAttribute('data-theme');
+                    localStorage.setItem('tema', 'claro');
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    localStorage.setItem('tema', 'oscuro');
+                }
+                actualizarIconoTema();
+            });
+        })();
+    </script>
+    <div class="menu-container">
+        <header>
+            <h1>Personajes (DM)</h1>
+            <p class="subtitle" id="subtitulo">Iniciá sesión con tu usuario de Supabase</p>
+            <a href="extras.html" class="volver-link">← Volver a Extras</a>
+        </header>
+
+        <div class="login-container" id="login-container" hidden>
+            <form class="login-form" id="login-form">
+                <div>
+                    <label for="login-email">Mail</label>
+                    <input type="email" id="login-email" autocomplete="username" required>
+                </div>
+                <div>
+                    <label for="login-clave">Contraseña</label>
+                    <input type="password" id="login-clave" autocomplete="current-password" required>
+                </div>
+                <div class="login-error" id="login-error"></div>
+                <button type="submit" id="login-boton">Ingresar</button>
+            </form>
+        </div>
+
+        <div class="dm-panel" id="panel" hidden>
+            <div class="dm-barra">
+                <span id="sesion-texto"></span>
+                <span>
+                    <button type="button" class="dm-boton" id="btn-cargar-archivos">Cargar personajes desde los archivos</button>
+                    <button type="button" class="dm-boton dm-boton-sec" id="btn-salir">Cerrar sesión</button>
+                </span>
+            </div>
+            <div class="dm-aviso" id="aviso" hidden></div>
+            <table class="dm-tabla">
+                <thead><tr><th>Personaje</th><th>Clase</th><th>Nivel</th><th>Última edición</th><th></th></tr></thead>
+                <tbody id="lista"></tbody>
+            </table>
+        </div>
+
+        <div class="dm-panel dm-editor" id="editor" hidden>
+            <div class="dm-barra"><strong id="editor-titulo"></strong><span>Ficha completa en JSON</span></div>
+            <div class="dm-aviso error" id="editor-error" hidden></div>
+            <textarea id="editor-texto" spellcheck="false"></textarea>
+            <div class="dm-editor-botones">
+                <button type="button" class="dm-boton dm-boton-sec" id="editor-cancelar">Cancelar</button>
+                <button type="button" class="dm-boton" id="editor-guardar">Guardar en Supabase</button>
+            </div>
+        </div>
+    </div>
+    <script type="module" src="personajes-dm.js"></script>
+</body>
+</html>
